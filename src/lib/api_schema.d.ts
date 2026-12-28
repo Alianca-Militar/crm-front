@@ -1619,6 +1619,74 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/products/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Cadastro de produtos (50 por página), com a classificação e as pendências. */
+    get: operations['products_list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/products/{id}/history/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Quem mudou a categoria deste produto na tela, da troca mais nova para a mais antiga. */
+    get: operations['products_history_list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/products/classify/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** @description Muda grupo e categoria dos códigos escolhidos (até 200). Cada um vai para o log. */
+    post: operations['products_classify_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/products/filter-options/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Grupos, categorias e subcategorias em uso e quantos produtos têm pendência. */
+    get: operations['products_filter_options_retrieve']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/profile/': {
     parameters: {
       query?: never
@@ -2961,6 +3029,26 @@ export interface components {
       /** Format: decimal */
       revenue: string
     }
+    /**
+     * @description * `FARDAMENTOS` - FARDAMENTOS
+     *     * `INSIGNIAS E IDENTIFICACAO` - INSIGNIAS E IDENTIFICACAO
+     *     * `EQUIPAMENTOS TATICOS` - EQUIPAMENTOS TATICOS
+     *     * `MOCHILAS E MALAS` - MOCHILAS E MALAS
+     *     * `VESTUARIO` - VESTUARIO
+     *     * `CALCADOS` - CALCADOS
+     *     * `CUTELARIA` - CUTELARIA
+     *     * `ACESSORIOS` - ACESSORIOS
+     * @enum {string}
+     */
+    GroupEnum:
+      | 'FARDAMENTOS'
+      | 'INSIGNIAS E IDENTIFICACAO'
+      | 'EQUIPAMENTOS TATICOS'
+      | 'MOCHILAS E MALAS'
+      | 'VESTUARIO'
+      | 'CALCADOS'
+      | 'CUTELARIA'
+      | 'ACESSORIOS'
     HourSales: {
       hour: number
       /** Format: decimal */
@@ -3572,6 +3660,21 @@ export interface components {
       previous?: string | null
       results: components['schemas']['PageViewRow'][]
     }
+    PaginatedProductRowList: {
+      /** @example 123 */
+      count: number
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=4
+       */
+      next?: string | null
+      /**
+       * Format: uri
+       * @example http://api.example.org/accounts/?page=2
+       */
+      previous?: string | null
+      results: components['schemas']['ProductRow'][]
+    }
     PaginatedSaleList: {
       /** @example 123 */
       count: number
@@ -3750,6 +3853,64 @@ export interface components {
       start: string
       /** Format: date */
       end: string
+    }
+    ProductCategory: {
+      name: string
+      subcategories: string[]
+    }
+    ProductChange: {
+      /** Format: date-time */
+      occurred_at: string
+      actor: string
+      /** @description Grupo › categoria › subcategoria */
+      before: string
+      after: string
+    }
+    ProductClassified: {
+      updated: number
+      /** @description Vendidos sem cadastro que entraram agora */
+      created: number
+    }
+    ProductClassifyRequest: {
+      skus: string[]
+      group: components['schemas']['GroupEnum']
+      category: string
+      /** @description Vazio: não muda */
+      subcategory?: string
+    }
+    ProductGroup: {
+      name: string
+      /** @description Grupo das metas: pode receber produto */
+      official: boolean
+      categories: components['schemas']['ProductCategory'][]
+    }
+    ProductOptions: {
+      groups: components['schemas']['ProductGroup'][]
+      pending: components['schemas']['ProductPending']
+    }
+    ProductPending: {
+      category: number
+      cost: number
+      price: number
+    }
+    ProductRow: {
+      /** @description Vazio: vendido sem cadastro */
+      id: number | null
+      sku: string
+      name: string
+      group: string | null
+      category: string | null
+      subcategory: string | null
+      corporation: string | null
+      /** Format: decimal */
+      cost: string | null
+      /** Format: decimal */
+      price: string | null
+      active: boolean
+      /** Format: decimal */
+      sold_12m: string
+      /** Format: date */
+      last_sale: string | null
     }
     ProfileOut: {
       id: number
@@ -7323,6 +7484,102 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['PaginatedPageSummaryList']
+        }
+      }
+    }
+  }
+  products_list: {
+    parameters: {
+      query?: {
+        /** @description Categoria */
+        category?: string
+        /** @description Grupo */
+        group?: string
+        /** @description Um número de página dentro do conjunto de resultados paginado. */
+        page?: number
+        /** @description Só com pendência: sem categoria (inclui vendido sem cadastro), custo ou preço */
+        pending?: 'category' | 'cost' | 'price'
+        /** @description Nome, código ou código de barras */
+        q?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PaginatedProductRowList']
+        }
+      }
+    }
+  }
+  products_history_list: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        /** @description Um valor inteiro único que identifica este product. */
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductChange'][]
+        }
+      }
+    }
+  }
+  products_classify_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ProductClassifyRequest']
+        'application/x-www-form-urlencoded': components['schemas']['ProductClassifyRequest']
+        'multipart/form-data': components['schemas']['ProductClassifyRequest']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductClassified']
+        }
+      }
+    }
+  }
+  products_filter_options_retrieve: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ProductOptions']
         }
       }
     }
