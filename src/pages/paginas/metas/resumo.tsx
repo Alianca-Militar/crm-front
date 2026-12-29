@@ -1,11 +1,22 @@
 import { formatDate } from '../../../lib/format'
+import { EQUIPE } from './equipes'
 import type { Bonus, Loja } from './metas_api'
-import { diaMes, MARCOS, nomeMes, pct, plural, reais, reaisBonus, vendidoHoje } from './metas_utils'
+import {
+  CHAVE,
+  diaMes,
+  MARCOS,
+  nomeMes,
+  pct,
+  plural,
+  reais,
+  reaisBonus,
+  vendidoHoje,
+} from './metas_utils'
 
 /** A frase que explica o número grande: travado, destravado, fechado ou ainda por começar. */
 function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string }) {
   const { closing, progress, actual } = loja
-  const falta = Number(bonus.gate_value) - Number(actual.revenue)
+  const falta = Number(bonus.gate_value) - Number(actual.store_revenue)
   const guardado = Number(bonus.reached)
   if (closing) {
     return (
@@ -28,7 +39,7 @@ function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string 
   if (!bonus.unlocked) {
     return (
       <p>
-        <strong>Bônus travado.</strong> Ele destrava quando a loja chega a 85% da meta de
+        <strong>Bônus travado.</strong> Ele destrava quando a loja chega a {pct(CHAVE)} da meta de
         faturamento. {progress.state === 'over' ? 'Faltaram' : 'Faltam'} {reais(falta)}.
         {guardado > 0 && ` Já há ${reaisBonus(guardado)} conquistados nas metas, esperando isso.`}
       </p>
@@ -50,7 +61,7 @@ function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string 
 function Regua({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
   const meta = Number(bonus.metrics.revenue.goal)
   const ratio = Number(bonus.metrics.revenue.ratio ?? 0)
-  const vendido = Number(loja.actual.revenue)
+  const vendido = Number(loja.actual.store_revenue)
   const proximo = MARCOS.findIndex((m) => ratio < m.ratio)
   return (
     <div className="metas-regua">
@@ -63,10 +74,10 @@ function Regua({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
       <div
         className="metas-barra"
         role="img"
-        aria-label={`Faturamento em ${pct(ratio)} da meta; o bônus destrava em 85%`}
+        aria-label={`Faturamento em ${pct(ratio)} da meta; o bônus destrava em ${pct(CHAVE)}`}
       >
         <span style={{ width: `${Math.min(ratio / 1.2, 1) * 100}%` }} />
-        {[0.85, 1].map((r) => (
+        {[CHAVE, 1].map((r) => (
           <i key={r} style={{ left: `${(r / 1.2) * 100}%` }}>
             <span>{pct(r)}</span>
           </i>
@@ -120,6 +131,7 @@ export default function Resumo({
 }) {
   const { progress, closing, actual } = loja
   const { projection } = progress
+  const equipe = EQUIPE[loja.channel]
   const hojeVendido = vendidoHoje(loja, hoje)
   const batida = progress.today_goal !== null && Number(progress.today_goal) === 0
   const precisa =
@@ -129,12 +141,14 @@ export default function Resumo({
         ? 'Meta batida'
         : reais(progress.today_goal)
   const total = closing ? closing.amount : bonus.total
+  const daLoja = Number(actual.store_revenue)
+  const parteDaLoja = daLoja > 0 ? Number(actual.revenue) / daLoja : 0
   return (
     <section className="card metas-resumo" aria-label="Bônus do mês">
       <div className="metas-hero">
         <div className="metas-hero-valor">
           <span className="metas-hero-label">
-            {closing ? 'Bônus fechado' : 'Bônus já liberado'}, por vendedor
+            {closing ? 'Bônus fechado' : 'Bônus já liberado'}, {equipe.por}
           </span>
           <strong className={Number(total) > 0 ? 'display-num ganho' : 'display-num'}>
             {reaisBonus(total)}
@@ -149,7 +163,7 @@ export default function Resumo({
           {!closing && projection?.bonus && (
             <p className="metas-projecao">
               No ritmo de agora, a loja fecha o mês em {pct(projection.ratio)} da meta (
-              {reais(projection.revenue)}) e cada vendedor recebe{' '}
+              {reais(projection.revenue)}) e {equipe.cada} recebe{' '}
               <strong>{reaisBonus(projection.bonus.total)}</strong>.
             </p>
           )}
@@ -172,9 +186,13 @@ export default function Resumo({
             }
           />
           <Numero
-            label="Vendas no mês"
+            label={equipe.vendas}
             valor={actual.orders.toLocaleString('pt-BR')}
-            nota={`${reais(actual.revenue)} no total`}
+            nota={
+              loja.channel === 'all'
+                ? `${reais(actual.revenue)} no total`
+                : `${reais(actual.revenue)}, ${pct(parteDaLoja)} da loja`
+            }
           />
           <Numero
             label="Ainda dá tempo"

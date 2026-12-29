@@ -18,6 +18,7 @@ const dias: Dia[] = Array.from({ length: 31 }, (_, i) => ({
   open: true,
   orders: i < 17 ? 10 : 0,
   revenue: i < 17 ? '4000.00' : '0.00',
+  store_revenue: i < 17 ? '4000.00' : '0.00',
   mix: i < 17 ? '1400.00' : '0.00',
   goal_so_far: String((i + 1) * 5000),
 }))
@@ -27,16 +28,21 @@ export function lojaExemplo(muda: Partial<Loja> = {}): Loja {
     store_id: 1,
     code: 'JF',
     name: 'Loja JF',
+    channel: 'all',
+    live: true,
     goal: {
       revenue: '155000.00',
       mix_per_sale: '150.00',
       avg_ticket: '490.00',
       size: 'G',
+      live: true,
       nps: null,
+      sla: null,
     },
     actual: {
       orders: 170,
       revenue: '68000.00',
+      store_revenue: '68000.00',
       mix: '23800.00',
       ungrouped: '0.00',
       mix_per_sale: '140.00',
@@ -47,7 +53,7 @@ export function lojaExemplo(muda: Partial<Loja> = {}): Loja {
     bonus: {
       size: 'G',
       unlocked: false,
-      gate_value: '131750.00',
+      gate_value: '124000.00',
       reached: '150.00',
       boost: '0.00',
       total: '0.00',
@@ -97,6 +103,29 @@ export function lojaExemplo(muda: Partial<Loja> = {}): Loja {
     team: null,
     ...muda,
   }
+}
+
+/** BH com as duas equipes: 60% da venda no balcão e 40% online, em montagem. */
+export function equipesExemplo(muda: Partial<Loja> = {}): Loja[] {
+  const base = lojaExemplo({ store_id: 2, code: 'BH', name: 'Loja BH', live: false, ...muda })
+  const { metrics } = base.bonus!
+  return [
+    {
+      ...base,
+      channel: 'store',
+      actual: { ...base.actual, orders: 100, revenue: '40800.00', avg_ticket: '408.00' },
+    },
+    {
+      ...base,
+      channel: 'online',
+      actual: { ...base.actual, orders: 70, revenue: '27200.00', avg_ticket: '388.57' },
+      bonus: {
+        ...base.bonus!,
+        size: 'GG',
+        metrics: { ...metrics, sla: metrica({ active: false, full: '200.00' }) },
+      },
+    },
+  ]
 }
 
 export const painelExemplo = (loja: Loja, muda: Partial<Painel> = {}): Painel => ({

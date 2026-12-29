@@ -1,7 +1,8 @@
 import { dicas } from './dicas'
 import EvolucaoChart from './evolucao_chart'
+import { EQUIPE, explica, NOME, quandoVale } from './equipes'
 import type { Bonus, Chave, Loja } from './metas_api'
-import { DEGRAUS, evolucao, EXPLICA, NOME, pct, reais, reaisBonus, situacao } from './metas_utils'
+import { DEGRAUS, evolucao, pct, reais, reaisBonus, situacao } from './metas_utils'
 
 /** Uma meta: resultado, degraus que liberam dinheiro, evolução do mês e o que fazer. */
 export default function MetricaCard({
@@ -16,6 +17,7 @@ export default function MetricaCard({
   hoje: string
 }) {
   const m = bonus.metrics[chave]
+  if (!m) return null
   const estado = situacao(m, bonus.unlocked)
   const titulo = `metas-${chave}`
 
@@ -28,10 +30,10 @@ export default function MetricaCard({
           </h2>
           <span className="badge tone-gray">Em montagem</span>
         </div>
-        <p className="metas-explica">{EXPLICA[chave]}</p>
+        <p className="metas-explica">{explica(chave, loja.channel)}</p>
         <p className="metas-vazio">
-          Vai valer {reaisBonus(m.full)} por vendedor quando a pesquisa com o cliente começar. Até
-          lá, fica fora da conta do bônus.
+          Vai valer {reaisBonus(m.full)} {EQUIPE[loja.channel].por} {quandoVale(chave)}. Até lá,
+          fica fora da conta do bônus.
         </p>
       </section>
     )
@@ -39,7 +41,8 @@ export default function MetricaCard({
 
   const ratio = Number(m.ratio ?? 0)
   const lista = dicas(loja, chave, m)
-  const vendeu = m.value !== null && loja.actual.orders > 0
+  const vendas = chave === 'revenue' ? Number(loja.actual.store_revenue) : loja.actual.orders
+  const vendeu = m.value !== null && vendas > 0
   const passou = loja.progress.state === 'over'
   return (
     <section className="card metas-card" aria-labelledby={titulo}>
@@ -55,7 +58,7 @@ export default function MetricaCard({
         )}
         {estado === 'zero' && <span className="badge tone-gray">Ainda não liberou</span>}
       </div>
-      <p className="metas-explica">{EXPLICA[chave]}</p>
+      <p className="metas-explica">{explica(chave, loja.channel)}</p>
 
       <div className="metas-valor">
         <strong className="display-num">{vendeu ? reais(m.value) : '—'}</strong>
@@ -85,7 +88,7 @@ export default function MetricaCard({
         })}
       </ol>
 
-      {vendeu && chave !== 'nps' && (
+      {vendeu && chave !== 'nps' && chave !== 'sla' && (
         <EvolucaoChart
           pontos={evolucao(loja.days, chave, Number(m.goal), hoje)}
           nome={NOME[chave]}

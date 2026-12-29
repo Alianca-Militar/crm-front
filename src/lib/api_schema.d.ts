@@ -1007,7 +1007,7 @@ export interface paths {
     }
     /** @description Metas, vendas e bônus do mês nas lojas do usuário. */
     get: operations['goals_retrieve']
-    /** @description Grava a meta de uma loja num mês. */
+    /** @description Grava a meta de uma equipe num mês. O faturamento vai para todas as equipes da loja. */
     put: operations['goals_update']
     post?: never
     delete?: never
@@ -1025,7 +1025,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** @description Fecha o mês da loja: guarda o resultado e o valor de cada pessoa. */
+    /** @description Fecha o mês de uma equipe: guarda o resultado e o valor de cada pessoa. */
     post: operations['goals_closings_create']
     delete?: never
     options?: never
@@ -2508,11 +2508,11 @@ export interface components {
     BodyFormatEnum: 'text' | 'html'
     Bonus: {
       size: components['schemas']['SizeEnum']
-      /** @description Faturamento em 85% da meta ou mais */
+      /** @description Faturamento em 80% da meta ou mais */
       unlocked: boolean
       /**
        * Format: decimal
-       * @description Faturamento que abre a chave
+       * @description Faturamento da loja que abre a chave
        */
       gate_value: string
       metrics: components['schemas']['BonusMetrics']
@@ -2522,7 +2522,7 @@ export interface components {
       boost: string
       /**
        * Format: decimal
-       * @description Por vendedor, se o mês fechasse agora
+       * @description Por pessoa, se o mês fechasse agora
        */
       total: string
       /**
@@ -2537,7 +2537,7 @@ export interface components {
       max: string
       /**
        * Format: decimal
-       * @description Metas em montagem (NPS)
+       * @description Metas em montagem (NPS e SLA)
        */
       pending: string
     }
@@ -2571,6 +2571,8 @@ export interface components {
       revenue: components['schemas']['BonusMetric']
       mix: components['schemas']['BonusMetric']
       ticket: components['schemas']['BonusMetric']
+      /** @description Só do backoffice */
+      sla?: components['schemas']['BonusMetric']
       nps: components['schemas']['BonusMetric']
     }
     BonusPerson: {
@@ -2822,7 +2824,7 @@ export interface components {
       id: number
       /**
        * Format: decimal
-       * @description Por vendedor, mês inteiro
+       * @description Por pessoa, mês inteiro
        */
       amount: string
       /** Format: date-time */
@@ -2836,6 +2838,8 @@ export interface components {
     }
     ClosingCreateRequest: {
       store: number
+      /** @default all */
+      channel: components['schemas']['GoalTeamEnum']
       /** Format: date */
       month: string
       people: components['schemas']['ClosingPersonRequest'][]
@@ -3263,10 +3267,18 @@ export interface components {
       filled: number
     }
     GoalActual: {
-      /** @description Número de vendas pagas */
+      /** @description Número de vendas pagas da equipe */
       orders: number
-      /** Format: decimal */
+      /**
+       * Format: decimal
+       * @description Venda da equipe: loja toda, presencial ou online
+       */
       revenue: string
+      /**
+       * Format: decimal
+       * @description Faturamento da loja toda, o que vale na meta
+       */
+      store_revenue: string
       /**
        * Format: decimal
        * @description Fora da farda
@@ -3291,8 +3303,16 @@ export interface components {
       day: string
       open: boolean
       orders: number
-      /** Format: decimal */
+      /**
+       * Format: decimal
+       * @description Venda da equipe
+       */
       revenue: string
+      /**
+       * Format: decimal
+       * @description Venda da loja toda
+       */
+      store_revenue: string
       /** Format: decimal */
       mix: string
       /**
@@ -3309,22 +3329,36 @@ export interface components {
       /** Format: decimal */
       bonus: string | null
     }
+    /**
+     * @description * `all` - Loja toda
+     *     * `store` - Frente de loja
+     *     * `online` - Backoffice
+     * @enum {string}
+     */
+    GoalTeamEnum: 'all' | 'store' | 'online'
     GoalUpdateRequest: {
       store: number
+      /** @default all */
+      channel: components['schemas']['GoalTeamEnum']
       /**
        * Format: date
        * @description Dia 1 do mês
        */
       month: string
-      /** Format: decimal */
+      /**
+       * Format: decimal
+       * @description Da loja toda: vale para todas as equipes dela
+       */
       revenue: string
       /** Format: decimal */
       mix_per_sale: string
       /** Format: decimal */
       avg_ticket: string
       size: (components['schemas']['SizeEnum'] | components['schemas']['NullEnum']) | null
+      /** @description Mostra o painel à equipe */
+      live: boolean
       /**
-       * @description Repete porte, fora da farda e ticket nos próximos meses do ano
+       * @description Repete porte, fora da farda, ticket e liberação nos próximos meses do ano
        * @default false
        */
       following: boolean
@@ -3343,8 +3377,11 @@ export interface components {
             | components['schemas']['NullEnum']
           )
         | null
+      live?: boolean
       /** Format: decimal */
       nps?: string | null
+      /** Format: decimal */
+      sla?: string | null
     }
     GoalsPanel: {
       /** Format: date */
@@ -4557,10 +4594,14 @@ export interface components {
       name: string
       customers: number
     }
+    /** @description Painel de uma equipe. Loja com backoffice tem dois: frente de loja e backoffice. */
     StoreGoals: {
       store_id: number
       code: string
       name: string
+      channel: components['schemas']['GoalTeamEnum']
+      /** @description false = em montagem: só o admin vê */
+      live: boolean
       goal: components['schemas']['GoalValues'] | null
       actual: components['schemas']['GoalActual']
       bonus: components['schemas']['Bonus'] | null

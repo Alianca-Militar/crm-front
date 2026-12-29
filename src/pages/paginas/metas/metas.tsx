@@ -4,6 +4,7 @@ import MsgOk from '../../../components/msg_ok/msg_ok'
 import Ano from './ano'
 import ComoFunciona from './como_funciona'
 import DiaADia from './dia_a_dia'
+import { type Canal, EQUIPE } from './equipes'
 import Fechamento from './fechamento'
 import MetaForm from './meta_form'
 import MetricaCard from './metrica_card'
@@ -13,8 +14,9 @@ import Resumo from './resumo'
 import './metas.css'
 
 const CHAVES: Chave[] = ['revenue', 'mix', 'ticket']
+const MONTAGEM: Chave[] = ['sla', 'nps']
 
-/** Loja sem bônus no mês: em montagem (só o admin chega aqui) ou mês sem meta. */
+/** Equipe sem bônus no mês: falta o porte (só o admin chega aqui) ou o mês não tem meta. */
 function SemBonus({ loja, mes }: { loja: Loja; mes: string }) {
   return (
     <section className="card">
@@ -23,7 +25,7 @@ function SemBonus({ loja, mes }: { loja: Loja; mes: string }) {
       </h2>
       <p className="metas-explica">
         {loja.goal
-          ? 'Só o Admin vê esta loja. Para liberar o painel à equipe, confira as metas e escolha o porte em Editar meta.'
+          ? 'Só o Admin vê esta loja. Para liberar o painel à equipe, confira as metas, escolha o porte e marque a liberação em Editar meta.'
           : 'O bônus só aparece nos meses com meta definida.'}
       </p>
     </section>
@@ -37,16 +39,31 @@ function LojaPainel({ loja, painel }: { loja: Loja; painel: Painel }) {
     <>
       {bonus ? (
         <>
+          {!loja.live && (
+            <section className="card metas-montagem" aria-label="Em montagem">
+              <span className="badge tone-yellow">Em montagem</span>
+              <p>
+                Só o Admin vê este painel. Confira as metas e, quando estiver tudo certo, libere
+                para a equipe em <strong>Editar meta</strong>.
+              </p>
+            </section>
+          )}
           <Resumo loja={loja} bonus={bonus} mes={mes} hoje={hoje} />
           <div className="metas-cards">
             {CHAVES.map((c) => (
               <MetricaCard key={c} loja={loja} bonus={bonus} chave={c} hoje={hoje} />
             ))}
           </div>
-          <MetricaCard loja={loja} bonus={bonus} chave="nps" hoje={hoje} />
-          {painel.can_pay && <Fechamento loja={loja} bonus={bonus} mes={mes} hoje={hoje} />}
+          <div className="metas-cards">
+            {MONTAGEM.filter((c) => bonus.metrics[c]).map((c) => (
+              <MetricaCard key={c} loja={loja} bonus={bonus} chave={c} hoje={hoje} />
+            ))}
+          </div>
+          {painel.can_pay && loja.live && (
+            <Fechamento loja={loja} bonus={bonus} mes={mes} hoje={hoje} />
+          )}
           <DiaADia loja={loja} hoje={hoje} />
-          <ComoFunciona bonus={bonus} />
+          <ComoFunciona bonus={bonus} canal={loja.channel} />
         </>
       ) : (
         <SemBonus loja={loja} mes={mes} />
@@ -60,16 +77,20 @@ function LojaPainel({ loja, painel }: { loja: Loja; painel: Painel }) {
 export default function Metas() {
   const [mes, setMes] = useState<string | null>(null)
   const [lojaId, setLojaId] = useState<number | null>(null)
+  const [canal, setCanal] = useState<Canal | null>(null)
   const [editando, setEditando] = useState(false)
   const [salvo, setSalvo] = useState('')
   const consulta = usePainel(mes)
   const painel = consulta.data
-  const lojas = painel?.stores ?? []
+  const paineis = painel?.stores ?? []
+  const lojas = paineis.filter((l, i) => paineis.findIndex((x) => x.store_id === l.store_id) === i)
   // Sem escolha: a primeira loja com o painel já liberado.
-  const loja =
+  const escolhida =
     lojas.find((l) => l.store_id === lojaId) ??
-    lojas.find((l) => l.year.some((m) => m.goal?.size)) ??
+    paineis.find((l) => l.year.some((m) => m.goal?.live)) ??
     lojas[0]
+  const equipes = paineis.filter((l) => l.store_id === escolhida?.store_id)
+  const loja = equipes.find((l) => l.channel === canal) ?? equipes[0]
   const ir = (n: number) => {
     if (!painel) return
     setSalvo('')
@@ -132,6 +153,26 @@ export default function Metas() {
         )}
       </div>
 
+      {equipes.length > 1 && (
+        <div className="seg-tabs metas-equipes" role="tablist" aria-label="Equipe">
+          {equipes.map((l) => (
+            <button
+              key={l.channel}
+              type="button"
+              role="tab"
+              className="seg-tab"
+              aria-selected={l.channel === loja?.channel}
+              onClick={() => {
+                setSalvo('')
+                setCanal(l.channel)
+              }}
+            >
+              {EQUIPE[l.channel].nome}
+            </button>
+          ))}
+        </div>
+      )}
+
       {consulta.isError && (
         <MsgNok titulo="Não foi possível carregar as metas" mensagem={consulta.error.message} />
       )}
@@ -152,7 +193,8 @@ export default function Metas() {
           mes={painel.month}
           onClose={() => setEditando(false)}
           onSaved={() => {
-            setSalvo(`${loja.name}, ${mesAno(painel.month)}.`)
+            const equipe = loja.channel === 'all' ? '' : `, ${EQUIPE[loja.channel].nome}`
+            setSalvo(`${loja.name}${equipe}, ${mesAno(painel.month)}.`)
             setEditando(false)
           }}
         />

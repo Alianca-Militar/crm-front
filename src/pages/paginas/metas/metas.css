@@ -6,6 +6,39 @@
   align-items: center;
 }
 
+.metas-equipes {
+  align-self: flex-start;
+}
+
+.metas-equipes .seg-tab {
+  padding-inline: 22px;
+  font-size: 16px;
+}
+
+@media (max-width: 520px) {
+  .metas-equipes {
+    align-self: stretch;
+    flex-wrap: nowrap;
+  }
+
+  .metas-equipes .seg-tab {
+    flex: 1;
+    padding-inline: 8px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
+.card.metas-montagem {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+}
+
+.metas-montagem p {
+  margin: 0;
+}
+
 .metas-meses {
   display: flex;
   align-items: center;
@@ -183,6 +216,17 @@
 .metas-degraus strong {
   font-size: 16px;
   color: var(--ink);
+}
+
+/* Três degraus num cartão estreito: "R$ 262,50" precisa caber em uma linha. */
+.metas-degraus li {
+  padding-inline: 10px;
+}
+
+.metas-degraus strong {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
 .metas-marco-pct {
