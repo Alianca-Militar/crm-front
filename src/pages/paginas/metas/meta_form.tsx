@@ -35,8 +35,8 @@ const PORTES: { valor: '' | Porte; label: string }[] = [
   { valor: '', label: 'Sem porte definido' },
   { valor: 'P', label: 'P: R$ 600 por vendedor' },
   { valor: 'M', label: 'M: R$ 800 por vendedor' },
-  { valor: 'G', label: 'G: R$ 1.000 por vendedor' },
-  { valor: 'GG', label: 'GG: R$ 1.650 por vendedor' },
+  { valor: 'G', label: 'G: R$ 1.250 por vendedor' },
+  { valor: 'GG', label: 'GG: R$ 2.000 por vendedor' },
 ]
 
 /** Meta de uma equipe num mês (só admin; a API confere de novo). */
@@ -146,7 +146,7 @@ export default function MetaForm({
         ))}
         {channel === 'online' ? (
           <p className="metas-nota">
-            O backoffice não segue o porte da loja: são R$ 1.350 por pessoa, com SLA e NPS.
+            O backoffice não segue o porte da loja: são R$ 1.650 por pessoa, com SLA e NPS.
           </p>
         ) : (
           <div className="field">
