@@ -1,4 +1,5 @@
 import type { Chave, Loja } from './metas_api'
+import { CHAVE, pct } from './metas_utils'
 
 export type Canal = Loja['channel']
 
@@ -66,3 +67,37 @@ export const quandoVale = (chave: Chave) =>
   chave === 'sla'
     ? 'quando a medição do atendimento começar'
     : 'quando a pesquisa com o cliente começar'
+
+export const REGRA_ONLINE =
+  'A venda conta como online quando é paga em PIX online ou SIPAG online; as outras, como balcão.'
+
+/** A regra do bônus em cinco passos. "duas": as equipes de uma loja com backoffice, juntas. */
+export function passos(canal: Canal | 'duas'): { titulo: string; texto: string }[] {
+  const conta = { duas: 'de cada equipe', store: 'do balcão', online: 'online', all: '' }[canal]
+  return [
+    {
+      titulo: 'O faturamento abre a porta.',
+      texto: `Com a loja abaixo de ${pct(CHAVE)} da meta, nenhum valor é liberado.`,
+    },
+    {
+      titulo: 'Cada meta paga por degrau.',
+      texto: '90% libera metade, 95% libera 75% e 100% libera o valor cheio.',
+    },
+    {
+      titulo: 'Passar da meta acelera.',
+      texto: 'Faturamento em 110% soma 10% no bônus todo. Em 120%, soma 20%.',
+    },
+    {
+      titulo: 'Vale o valor líquido.',
+      texto: 'O desconto dado no caixa sai da conta das metas.',
+    },
+    {
+      titulo: canal === 'all' ? 'O resultado é da loja.' : 'As duas equipes puxam juntas.',
+      texto: `${
+        canal === 'all'
+          ? 'Todos ganham juntos.'
+          : `O faturamento é o da loja toda, balcão e online. As outras metas contam só as vendas ${conta}.`
+      } Quem trabalhou parte do mês recebe proporcional.`,
+    },
+  ]
+}

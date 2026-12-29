@@ -38,7 +38,7 @@ export default function Layout() {
   const [collapsed, setCollapsed] = useState(readCollapsed)
   // null = ainda não mexeu no seletor: vale a loja padrão do perfil.
   const [store, setStore] = useState<string | null>(null)
-  const notifications = useRecentNotifications(me.isSuccess)
+  const notifications = useRecentNotifications(me.isSuccess && me.data.role !== 'tela')
   const markRead = useMarkRead()
   const markAllRead = useMarkAllRead()
 

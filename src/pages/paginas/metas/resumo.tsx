@@ -14,7 +14,7 @@ import {
 } from './metas_utils'
 
 /** A frase que explica o número grande: travado, destravado, fechado ou ainda por começar. */
-function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string }) {
+export function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string }) {
   const { closing, progress, actual } = loja
   const falta = Number(bonus.gate_value) - Number(actual.store_revenue)
   const guardado = Number(bonus.reached)
@@ -58,7 +58,7 @@ function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string 
 }
 
 /** Marcos do faturamento: onde o bônus destrava, sobe e acelera. */
-function Regua({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
+export function Regua({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
   const meta = Number(bonus.metrics.revenue.goal)
   const ratio = Number(bonus.metrics.revenue.ratio ?? 0)
   const vendido = Number(loja.actual.store_revenue)
@@ -117,6 +117,88 @@ function Numero({ label, valor, nota }: { label: string; valor: string; nota?: s
   )
 }
 
+/** Se a venda seguir no ritmo de agora, onde o mês termina. */
+export function Projecao({ loja }: { loja: Loja }) {
+  const { projection } = loja.progress
+  if (loja.closing || !projection?.bonus) return null
+  return (
+    <p className="metas-projecao">
+      No ritmo de agora, a loja fecha o mês em {pct(projection.ratio)} da meta (
+      {reais(projection.revenue)}) e {EQUIPE[loja.channel].cada} recebe{' '}
+      <strong>{reaisBonus(projection.bonus.total)}</strong>.
+    </p>
+  )
+}
+
+/** Quanto falta vender hoje, quanto já saiu e quanto tempo ainda há. Só com o mês em andamento. */
+export function Numeros({ loja, hoje }: { loja: Loja; hoje: string }) {
+  const { progress, actual } = loja
+  if (progress.state !== 'open') return null
+  const equipe = EQUIPE[loja.channel]
+  const hojeVendido = vendidoHoje(loja, hoje)
+  const batida = progress.today_goal !== null && Number(progress.today_goal) === 0
+  const precisa =
+    progress.today_goal === null
+      ? 'Loja fechada'
+      : batida
+        ? 'Meta batida'
+        : reais(progress.today_goal)
+  const daLoja = Number(actual.store_revenue)
+  const parteDaLoja = daLoja > 0 ? Number(actual.revenue) / daLoja : 0
+  return (
+    <div className="metas-numeros">
+      <Numero
+        label="Precisa vender hoje"
+        valor={precisa}
+        nota={batida ? 'o que vier agora acelera o bônus' : 'para o mês fechar na meta'}
+      />
+      <Numero
+        label="Vendido hoje"
+        valor={reais(hojeVendido)}
+        nota={
+          progress.today_goal !== null && !batida && hojeVendido >= Number(progress.today_goal)
+            ? 'Passou do necessário'
+            : 'até a última carga da loja'
+        }
+      />
+      <Numero
+        label={equipe.vendas}
+        valor={actual.orders.toLocaleString('pt-BR')}
+        nota={
+          loja.channel === 'all'
+            ? `${reais(actual.revenue)} no total`
+            : `${reais(actual.revenue)}, ${pct(parteDaLoja)} da loja`
+        }
+      />
+      <Numero
+        label="Ainda dá tempo"
+        valor={plural(progress.open_days_left, 'dia', 'dias')}
+        nota="de loja aberta, com hoje"
+      />
+    </div>
+  )
+}
+
+/** Quanto do bônus já saiu, com o que ele pode dar no mês. */
+export function Valor({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
+  const { closing } = loja
+  const total = closing ? closing.amount : bonus.total
+  return (
+    <div className="metas-hero-valor">
+      <span className="metas-hero-label">
+        {closing ? 'Bônus fechado' : 'Bônus já liberado'}, {EQUIPE[loja.channel].por}
+      </span>
+      <strong className={Number(total) > 0 ? 'display-num ganho' : 'display-num'}>
+        {reaisBonus(total)}
+      </strong>
+      <span className="muted">
+        de {reaisBonus(bonus.full)} com as metas batidas, até {reaisBonus(bonus.max)} com o
+        acelerador
+      </span>
+    </div>
+  )
+}
+
 /** Topo da tela: quanto do bônus já saiu, por quê, e o que falta hoje. */
 export default function Resumo({
   loja,
@@ -129,78 +211,16 @@ export default function Resumo({
   mes: string
   hoje: string
 }) {
-  const { progress, closing, actual } = loja
-  const { projection } = progress
-  const equipe = EQUIPE[loja.channel]
-  const hojeVendido = vendidoHoje(loja, hoje)
-  const batida = progress.today_goal !== null && Number(progress.today_goal) === 0
-  const precisa =
-    progress.today_goal === null
-      ? 'Loja fechada'
-      : batida
-        ? 'Meta batida'
-        : reais(progress.today_goal)
-  const total = closing ? closing.amount : bonus.total
-  const daLoja = Number(actual.store_revenue)
-  const parteDaLoja = daLoja > 0 ? Number(actual.revenue) / daLoja : 0
   return (
     <section className="card metas-resumo" aria-label="Bônus do mês">
       <div className="metas-hero">
-        <div className="metas-hero-valor">
-          <span className="metas-hero-label">
-            {closing ? 'Bônus fechado' : 'Bônus já liberado'}, {equipe.por}
-          </span>
-          <strong className={Number(total) > 0 ? 'display-num ganho' : 'display-num'}>
-            {reaisBonus(total)}
-          </strong>
-          <span className="muted">
-            de {reaisBonus(bonus.full)} com as metas batidas, até {reaisBonus(bonus.max)} com o
-            acelerador
-          </span>
-        </div>
+        <Valor loja={loja} bonus={bonus} />
         <div className="metas-hero-texto">
           <Situacao loja={loja} bonus={bonus} mes={mes} />
-          {!closing && projection?.bonus && (
-            <p className="metas-projecao">
-              No ritmo de agora, a loja fecha o mês em {pct(projection.ratio)} da meta (
-              {reais(projection.revenue)}) e {equipe.cada} recebe{' '}
-              <strong>{reaisBonus(projection.bonus.total)}</strong>.
-            </p>
-          )}
+          <Projecao loja={loja} />
         </div>
       </div>
-      {progress.state === 'open' && (
-        <div className="metas-numeros">
-          <Numero
-            label="Precisa vender hoje"
-            valor={precisa}
-            nota={batida ? 'o que vier agora acelera o bônus' : 'para o mês fechar na meta'}
-          />
-          <Numero
-            label="Vendido hoje"
-            valor={reais(hojeVendido)}
-            nota={
-              progress.today_goal !== null && !batida && hojeVendido >= Number(progress.today_goal)
-                ? 'Passou do necessário'
-                : 'até a última carga da loja'
-            }
-          />
-          <Numero
-            label={equipe.vendas}
-            valor={actual.orders.toLocaleString('pt-BR')}
-            nota={
-              loja.channel === 'all'
-                ? `${reais(actual.revenue)} no total`
-                : `${reais(actual.revenue)}, ${pct(parteDaLoja)} da loja`
-            }
-          />
-          <Numero
-            label="Ainda dá tempo"
-            valor={plural(progress.open_days_left, 'dia', 'dias')}
-            nota="de loja aberta, com hoje"
-          />
-        </div>
-      )}
+      <Numeros loja={loja} hoje={hoje} />
       <Regua loja={loja} bonus={bonus} />
     </section>
   )

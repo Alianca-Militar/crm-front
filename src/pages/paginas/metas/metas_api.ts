@@ -17,8 +17,9 @@ const KEY = ['goals'] as const
 const A_CADA = 5 * 60_000 // a venda das lojas chega a cada meia hora
 
 /** Metas, vendas e bônus do mês ("2027-03-01"). Sem mês: o de hoje, ou o próximo com meta. */
-export function usePainel(mes: string | null) {
+export function usePainel(mes: string | null, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [...KEY, mes],
     queryFn: () =>
       call(client.GET('/api/goals/', { params: { query: mes ? { month: mes } : {} } })),

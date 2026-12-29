@@ -200,8 +200,12 @@ export function visibleGroups(role: Role | undefined): NavGroup[] {
     .filter((group) => group.items.length > 0)
 }
 
+/** Tela cheia da equipe, fora do menu. O perfil "tela" (monitor da loja) só abre ela. */
+export const TELA_DA_LOJA = '/tela-da-loja'
+
 /** O perfil pode abrir esta URL? Telas fora do menu (ex.: Meu perfil) valem para todos. */
 export function canAccess(pathname: string, role: Role): boolean {
+  if (role === 'tela') return false
   const { activeKey } = getRouteInfo(pathname)
   if (activeKey === null) return true
   const item = navGroups.flatMap((g) => g.items).find((i) => i.key === activeKey)
@@ -210,5 +214,6 @@ export function canAccess(pathname: string, role: Role): boolean {
 
 /** Primeira tela do perfil: a Home, ou o primeiro item do menu de quem não tem Home. */
 export function homeFor(role: Role): string {
+  if (role === 'tela') return TELA_DA_LOJA
   return visibleGroups(role)[0]?.items[0]?.to ?? '/admin/perfil'
 }

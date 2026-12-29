@@ -8,12 +8,20 @@ const PAD = { top: 14, right: 12, bottom: 22, left: 46 }
 const curto = (v: number) =>
   v >= 1000 ? `${Math.round(v / 1000).toLocaleString('pt-BR')} mil` : String(Math.round(v))
 
-/** Linha do realizado dia a dia contra a meta (tracejada). */
-export default function EvolucaoChart({ pontos, nome }: { pontos: Ponto[]; nome: string }) {
+/** Linha do realizado dia a dia contra a meta (tracejada). `escala` amplia tudo para o monitor. */
+export default function EvolucaoChart({
+  pontos,
+  nome,
+  escala = 1,
+}: {
+  pontos: Ponto[]
+  nome: string
+  escala?: number
+}) {
   const [ref, width] = useWidth()
   const [hover, setHover] = useState<number | null>(null)
   const feitos = pontos.filter((p) => p.valor !== null)
-  const w = Math.max(width, 220)
+  const w = Math.max(width / escala, 220)
   const plotW = w - PAD.left - PAD.right
   const plotH = HEIGHT - PAD.top - PAD.bottom
   const max = Math.max(1, ...pontos.flatMap((p) => [p.meta, p.valor ?? 0])) * 1.08
@@ -43,13 +51,14 @@ export default function EvolucaoChart({ pontos, nome }: { pontos: Ponto[]; nome:
       </div>
       {width > 0 && pontos.length > 1 && (
         <svg
-          width={w}
-          height={HEIGHT}
+          width={w * escala}
+          height={HEIGHT * escala}
+          viewBox={`0 0 ${w} ${HEIGHT}`}
           role="img"
           aria-label={`${nome} dia a dia, em linha cheia, contra a meta, em linha tracejada`}
           onPointerMove={(event) => {
             const left = event.currentTarget.getBoundingClientRect().left
-            const i = Math.round((event.clientX - left - PAD.left) / passo)
+            const i = Math.round(((event.clientX - left) / escala - PAD.left) / passo)
             setHover(Math.min(pontos.length - 1, Math.max(0, i)))
           }}
           onPointerLeave={() => setHover(null)}

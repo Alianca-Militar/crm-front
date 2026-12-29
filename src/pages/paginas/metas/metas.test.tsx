@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { equipesExemplo, lojaExemplo, painelExemplo } from './fixture'
 import Metas from './metas'
@@ -43,7 +44,7 @@ beforeEach(() => {
 })
 
 test('a equipe vê o bônus travado, o que falta e as dicas, sem o fechamento', () => {
-  render(<Metas />)
+  render(<Metas />, { wrapper: MemoryRouter })
   const resumo = texto(screen.getByRole('region', { name: 'Bônus do mês' }))
   expect(resumo).toContain('Bônus travado.')
   expect(resumo).toContain('Ele destrava quando a loja chega a 80% da meta')
@@ -58,7 +59,7 @@ test('a equipe vê o bônus travado, o que falta e as dicas, sem o fechamento', 
 })
 
 test('abre no mês que a API escolhe e anda para os lados', async () => {
-  render(<Metas />)
+  render(<Metas />, { wrapper: MemoryRouter })
   expect(estado.mes).toHaveBeenLastCalledWith(null)
   await userEvent.click(screen.getByRole('button', { name: 'Mês anterior' }))
   expect(estado.mes).toHaveBeenLastCalledWith('2027-02-01')
@@ -68,7 +69,7 @@ test('loja sem porte mostra ao admin que está em montagem', async () => {
   const loja = lojaExemplo({ bonus: null })
   loja.goal!.size = null
   estado.painel = painelExemplo(loja, { can_edit: true, can_pay: true })
-  render(<Metas />)
+  render(<Metas />, { wrapper: MemoryRouter })
   expect(screen.getByText('Loja em montagem')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Editar meta' }))
   await userEvent.selectOptions(screen.getByLabelText('Porte da loja'), 'GG')
@@ -90,7 +91,7 @@ test('loja sem porte mostra ao admin que está em montagem', async () => {
 test('loja com backoffice: uma aba por equipe, com o faturamento da loja nas duas', async () => {
   const paineis = [lojaExemplo(), ...equipesExemplo()]
   estado.painel = painelExemplo(paineis[0], { stores: paineis, can_edit: true, can_pay: true })
-  render(<Metas />)
+  render(<Metas />, { wrapper: MemoryRouter })
   expect(screen.queryByRole('tablist', { name: 'Equipe' })).not.toBeInTheDocument() // JF
   await userEvent.click(screen.getByRole('tab', { name: 'BH' }))
   expect(screen.getAllByRole('tab', { name: 'BH' })).toHaveLength(1)
@@ -121,7 +122,7 @@ test('loja com backoffice: uma aba por equipe, com o faturamento da loja nas dua
 
 test('sem loja liberada, explica que as metas estão em montagem', () => {
   estado.painel = painelExemplo(lojaExemplo(), { stores: [] })
-  render(<Metas />)
+  render(<Metas />, { wrapper: MemoryRouter })
   expect(screen.getByText(/ainda estão em montagem/)).toBeInTheDocument()
 })
 
@@ -130,7 +131,7 @@ test('G&G fecha o mês terminado com o valor proporcional', async () => {
   loja.progress.state = 'over'
   Object.assign(loja.bonus!, { unlocked: true, total: '487.50' })
   estado.painel = painelExemplo(loja, { can_pay: true, today: '2027-04-05' })
-  render(<Metas />)
+  render(<Metas />, { wrapper: MemoryRouter })
   const card = screen.getByRole('region', { name: 'Fechamento e pagamento' })
   const pct = within(card).getByLabelText('Percentual da pessoa 2')
   await userEvent.clear(pct)
@@ -167,7 +168,7 @@ test('mês fechado: mostra o valor congelado, avisa se a venda mudou e marca com
   })
   loja.progress.state = 'over'
   estado.painel = painelExemplo(loja, { can_pay: true, can_edit: true, today: '2027-04-06' })
-  render(<Metas />)
+  render(<Metas />, { wrapper: MemoryRouter })
   expect(texto(screen.getByRole('region', { name: 'Bônus do mês' }))).toContain('R$ 850')
   const card = screen.getByRole('region', { name: 'Fechamento e pagamento' })
   expect(card).toHaveTextContent('As vendas do mês mudaram depois do fechamento')

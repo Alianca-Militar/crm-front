@@ -4407,9 +4407,10 @@ export interface components {
      *     * `analista` - analista
      *     * `vendedor` - vendedor
      *     * `rh` - rh
+     *     * `tela` - tela
      * @enum {string}
      */
-    RoleEnum: 'admin' | 'gerente' | 'analista' | 'vendedor' | 'rh'
+    RoleEnum: 'admin' | 'gerente' | 'analista' | 'vendedor' | 'rh' | 'tela'
     Sale: {
       readonly id: number
       /** Format: date-time */

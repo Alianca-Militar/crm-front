@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import Layout from './components/layout/layout'
+import { TELA_DA_LOJA } from './components/menu/nav'
 
 import Login from './pages/auth/login/login'
 import RedefinirSenha from './pages/auth/redefinir_senha/redefinir_senha'
@@ -20,6 +21,7 @@ import TemplateEditar from './pages/paginas/templates/template_editar'
 import Conversas from './pages/paginas/conversas/conversas'
 import Gatilhos from './pages/paginas/gatilhos/gatilhos'
 import Metas from './pages/paginas/metas/metas'
+import TelaLoja from './pages/paginas/tela_loja/tela_loja'
 import Relatorios from './pages/paginas/relatorios/relatorios'
 import Notificacoes from './pages/paginas/notificacoes/notificacoes'
 
@@ -41,6 +43,9 @@ export const router = createBrowserRouter([
   // Links enviados por e-mail (core/access.py no backend)
   { path: '/criar-senha/:uid/:token', element: <CriarSenha kind="invite" /> },
   { path: '/nova-senha/:uid/:token', element: <CriarSenha kind="reset" /> },
+
+  // Metas em tela cheia para a equipe da loja (monitor, tablet ou celular)
+  { path: TELA_DA_LOJA, element: <TelaLoja /> },
 
   // Telas do CRM
   {
