@@ -1,11 +1,12 @@
 import { formatDate } from '../../../lib/format'
+import { EQUIPE } from './equipes'
 import type { Bonus, Loja } from './metas_api'
 import { diaMes, MARCOS, nomeMes, pct, plural, reais, reaisBonus, vendidoHoje } from './metas_utils'
 
 /** A frase que explica o número grande: travado, destravado, fechado ou ainda por começar. */
 function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string }) {
   const { closing, progress, actual } = loja
-  const falta = Number(bonus.gate_value) - Number(actual.revenue)
+  const falta = Number(bonus.gate_value) - Number(actual.store_revenue)
   const guardado = Number(bonus.reached)
   if (closing) {
     return (
@@ -50,7 +51,7 @@ function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string 
 function Regua({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
   const meta = Number(bonus.metrics.revenue.goal)
   const ratio = Number(bonus.metrics.revenue.ratio ?? 0)
-  const vendido = Number(loja.actual.revenue)
+  const vendido = Number(loja.actual.store_revenue)
   const proximo = MARCOS.findIndex((m) => ratio < m.ratio)
   return (
     <div className="metas-regua">
@@ -120,6 +121,7 @@ export default function Resumo({
 }) {
   const { progress, closing, actual } = loja
   const { projection } = progress
+  const equipe = EQUIPE[loja.channel]
   const hojeVendido = vendidoHoje(loja, hoje)
   const batida = progress.today_goal !== null && Number(progress.today_goal) === 0
   const precisa =
@@ -129,12 +131,14 @@ export default function Resumo({
         ? 'Meta batida'
         : reais(progress.today_goal)
   const total = closing ? closing.amount : bonus.total
+  const daLoja = Number(actual.store_revenue)
+  const parteDaLoja = daLoja > 0 ? Number(actual.revenue) / daLoja : 0
   return (
     <section className="card metas-resumo" aria-label="Bônus do mês">
       <div className="metas-hero">
         <div className="metas-hero-valor">
           <span className="metas-hero-label">
-            {closing ? 'Bônus fechado' : 'Bônus já liberado'}, por vendedor
+            {closing ? 'Bônus fechado' : 'Bônus já liberado'}, {equipe.por}
           </span>
           <strong className={Number(total) > 0 ? 'display-num ganho' : 'display-num'}>
             {reaisBonus(total)}
@@ -149,7 +153,7 @@ export default function Resumo({
           {!closing && projection?.bonus && (
             <p className="metas-projecao">
               No ritmo de agora, a loja fecha o mês em {pct(projection.ratio)} da meta (
-              {reais(projection.revenue)}) e cada vendedor recebe{' '}
+              {reais(projection.revenue)}) e {equipe.cada} recebe{' '}
               <strong>{reaisBonus(projection.bonus.total)}</strong>.
             </p>
           )}
@@ -172,9 +176,13 @@ export default function Resumo({
             }
           />
           <Numero
-            label="Vendas no mês"
+            label={equipe.vendas}
             valor={actual.orders.toLocaleString('pt-BR')}
-            nota={`${reais(actual.revenue)} no total`}
+            nota={
+              loja.channel === 'all'
+                ? `${reais(actual.revenue)} no total`
+                : `${reais(actual.revenue)}, ${pct(parteDaLoja)} da loja`
+            }
           />
           <Numero
             label="Ainda dá tempo"

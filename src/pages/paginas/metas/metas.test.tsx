@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { lojaExemplo, painelExemplo } from './fixture'
+import { equipesExemplo, lojaExemplo, painelExemplo } from './fixture'
 import Metas from './metas'
 
 const estado = vi.hoisted(() => ({
@@ -71,17 +71,51 @@ test('loja sem porte mostra ao admin que está em montagem', async () => {
   expect(screen.getByText('Loja em montagem')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Editar meta' }))
   await userEvent.selectOptions(screen.getByLabelText('Porte da loja'), 'GG')
-  await userEvent.click(screen.getByRole('checkbox'))
+  await userEvent.click(screen.getByLabelText(/próximos meses/))
   await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
   expect(estado.salvar.mock.calls[0][0]).toEqual({
     store: 1,
+    channel: 'all',
     month: '2027-03-01',
     revenue: '155000.00',
     mix_per_sale: '150.00',
     avg_ticket: '490.00',
     size: 'GG',
+    live: true,
     following: true,
   })
+})
+
+test('loja com backoffice: uma aba por equipe, com o faturamento da loja nas duas', async () => {
+  const paineis = [lojaExemplo(), ...equipesExemplo()]
+  estado.painel = painelExemplo(paineis[0], { stores: paineis, can_edit: true, can_pay: true })
+  render(<Metas />)
+  expect(screen.queryByRole('tablist', { name: 'Equipe' })).not.toBeInTheDocument() // JF
+  await userEvent.click(screen.getByRole('tab', { name: 'BH' }))
+  expect(screen.getAllByRole('tab', { name: 'BH' })).toHaveLength(1)
+  expect(screen.getByRole('tab', { name: 'Frente de loja' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  const resumo = () => texto(screen.getByRole('region', { name: 'Bônus do mês' }))
+  expect(resumo()).toContain('Faturamento da loja: R$ 68.000')
+  expect(resumo()).toContain('Vendas no balcão100R$ 40.800, 60% da loja')
+  expect(screen.queryByRole('region', { name: 'SLA de atendimento' })).not.toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('tab', { name: 'Backoffice' }))
+  expect(resumo()).toContain('Faturamento da loja: R$ 68.000')
+  expect(resumo()).toContain('Vendas online70R$ 27.200, 40% da loja')
+  const sla = screen.getByRole('region', { name: 'SLA de atendimento' })
+  expect(texto(sla)).toContain('Vai valer R$ 200 por pessoa')
+  // Em montagem: avisa que só o Admin vê e não deixa fechar.
+  expect(screen.getByRole('region', { name: 'Em montagem' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Fechamento e pagamento' })).not.toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Editar meta' }))
+  expect(screen.queryByLabelText('Porte da loja')).not.toBeInTheDocument()
+  await userEvent.click(screen.getByLabelText(/Liberar o painel/))
+  await userEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  expect(estado.salvar.mock.calls[0][0]).toMatchObject({ store: 2, channel: 'online', live: true })
 })
 
 test('sem loja liberada, explica que as metas estão em montagem', () => {
@@ -109,6 +143,7 @@ test('G&G fecha o mês terminado com o valor proporcional', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Fechar o mês' }))
   expect(estado.fechar.mock.calls[0][0]).toEqual({
     store: 1,
+    channel: 'all',
     month: '2027-03-01',
     people: [
       { name: 'Ana', percent: '100', note: '' },

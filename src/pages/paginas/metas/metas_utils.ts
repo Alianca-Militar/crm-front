@@ -52,21 +52,6 @@ export function pct(ratio: string | number | null | undefined): string {
 export const plural = (n: number, um: string, varios: string) =>
   `${n.toLocaleString('pt-BR')} ${n === 1 ? um : varios}`
 
-export const NOME: Record<Chave, string> = {
-  revenue: 'Faturamento',
-  mix: 'Itens fora da farda',
-  ticket: 'Ticket médio',
-  nps: 'NPS',
-}
-
-export const EXPLICA: Record<Chave, string> = {
-  revenue:
-    'Tudo que a loja vendeu no mês, no balcão e online, já com o desconto do caixa e sem o frete.',
-  mix: 'Quanto cada venda leva, em média, em itens que não são farda. Insígnia conta.',
-  ticket: 'Valor médio de cada venda: o faturamento dividido pelo número de vendas.',
-  nps: 'Mostra se o cliente indicaria a loja para um colega.',
-}
-
 /** Degraus de cada meta: atingimento e a parte do valor que libera (igual a sales/bonus.py). */
 export const DEGRAUS = [
   { ratio: 0.9, parte: 0.5 },
@@ -85,10 +70,10 @@ export const MARCOS = [
 
 export type Ponto = { dia: string; valor: number | null; meta: number }
 
-/** Evolução da métrica dia a dia: o faturamento soma; as médias são a média do mês até o dia. */
+/** Evolução da métrica dia a dia: o faturamento (da loja toda) soma; as médias são as da equipe. */
 export function evolucao(
   dias: Dia[],
-  chave: Exclude<Chave, 'nps'>,
+  chave: Exclude<Chave, 'sla' | 'nps'>,
   meta: number,
   hoje: string,
 ): Ponto[] {
@@ -96,7 +81,7 @@ export function evolucao(
   let total = 0
   return dias.map((d) => {
     vendas += d.orders
-    total += Number(chave === 'mix' ? d.mix : d.revenue)
+    total += Number(chave === 'mix' ? d.mix : chave === 'revenue' ? d.store_revenue : d.revenue)
     const valor = chave === 'revenue' ? total : vendas ? total / vendas : null
     return {
       dia: d.day,
@@ -128,4 +113,4 @@ export function situacao(
 }
 
 export const vendidoHoje = (loja: Loja, hoje: string) =>
-  Number(loja.days.find((d) => d.day === hoje)?.revenue ?? 0)
+  Number(loja.days.find((d) => d.day === hoje)?.store_revenue ?? 0)

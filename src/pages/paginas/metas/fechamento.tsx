@@ -2,6 +2,7 @@ import { useState } from 'react'
 import MsgNok from '../../../components/msg_nok/msg_nok'
 import Modal from '../../../components/modal/modal'
 import { formatDate, formatMoney } from '../../../lib/format'
+import { EQUIPE } from './equipes'
 import {
   type Bonus,
   type Fechamento,
@@ -43,6 +44,7 @@ function Fechar({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string })
   const [confirmar, setConfirmar] = useState(false)
   const fechar = useFecharMes()
   const total = Number(bonus.total)
+  const { por } = EQUIPE[loja.channel]
   const muda = (id: number, campo: Partial<Pessoa>) => {
     setAviso(null)
     setPessoas((lista) => lista.map((p) => (p.id === id ? { ...p, ...campo } : p)))
@@ -54,8 +56,8 @@ function Fechar({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string })
   return (
     <>
       <p className="metas-explica">
-        O bônus de {nomeMes(mes)} deu <strong>{reaisBonus(total)}</strong> por vendedor. Informe
-        quem recebe e quanto do mês cada um trabalhou. Falta não justificada zera o percentual.
+        O bônus de {nomeMes(mes)} deu <strong>{reaisBonus(total)}</strong> {por}. Informe quem
+        recebe e quanto do mês cada um trabalhou.
       </p>
       <div className="table-wrap">
         <table className="table compact metas-equipe">
@@ -161,6 +163,7 @@ function Fechar({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string })
                 fechar.mutate(
                   {
                     store: loja.store_id,
+                    channel: loja.channel,
                     month: mes,
                     people: pessoas
                       .filter((p) => p.name.trim())
@@ -180,8 +183,8 @@ function Fechar({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string })
         }
       >
         <p>
-          O bônus fica congelado em {reaisBonus(total)} por vendedor, {formatMoney(soma)} no total.
-          Venda que chegar depois não muda o valor.
+          O bônus fica congelado em {reaisBonus(total)} {por}, {formatMoney(soma)} no total. Venda
+          que chegar depois não muda o valor.
         </p>
         <p className="muted">Enquanto não estiver pago, dá para reabrir e corrigir.</p>
       </Modal>
@@ -210,8 +213,8 @@ function Fechado({
     <>
       <p className="metas-explica">
         Fechado em {formatDate(closing.closed_at)}
-        {closing.closed_by && ` por ${closing.closed_by}`}, com {reaisBonus(closing.amount)} por
-        vendedor.
+        {closing.closed_by && ` por ${closing.closed_by}`}, com {reaisBonus(closing.amount)}{' '}
+        {EQUIPE[loja.channel].por}.
       </p>
       {mudou && !closing.paid_on && (
         <p className="metas-vazio">
@@ -290,7 +293,9 @@ function Fechado({
         )}
       </div>
       <p className="metas-nota">
-        O CRM não movimenta dinheiro. {loja.name}: use o Excel para lançar na folha.
+        O CRM não movimenta dinheiro. {loja.name}
+        {loja.channel !== 'all' && `, ${EQUIPE[loja.channel].nome}`}: use o Excel para lançar na
+        folha.
       </p>
     </>
   )
@@ -326,7 +331,12 @@ export default function FechamentoCard({
           hoje={hoje}
         />
       ) : progress.state === 'over' ? (
-        <Fechar key={`${loja.store_id}-${mes}`} loja={loja} bonus={bonus} mes={mes} />
+        <Fechar
+          key={`${loja.store_id}-${loja.channel}-${mes}`}
+          loja={loja}
+          bonus={bonus}
+          mes={mes}
+        />
       ) : (
         <p className="metas-explica">
           O fechamento de {nomeMes(mes)} abre em {diaMes(somaMeses(mes, 1))}. Feche a partir do dia

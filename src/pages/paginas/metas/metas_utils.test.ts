@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dicas } from './dicas'
-import { lojaExemplo } from './fixture'
+import { equipesExemplo, lojaExemplo } from './fixture'
 import { evolucao, mediaNecessaria, pct, reaisBonus, situacao, somaMeses } from './metas_utils'
 
 const limpo = (t: string) => t.replace(/\u00a0/g, ' ')
@@ -50,6 +50,15 @@ describe('contas da tela Metas', () => {
 describe('dicas', () => {
   const ler = (loja: ReturnType<typeof lojaExemplo>, chave: 'revenue' | 'mix' | 'ticket' | 'nps') =>
     dicas(loja, chave, loja.bonus!.metrics[chave]).map(limpo)
+
+  it('cada equipe tem as suas dicas', () => {
+    const [balcao, online] = equipesExemplo()
+    expect(ler(balcao, 'revenue')[0]).toContain('Faltam R$ 87.000 para a meta.')
+    expect(ler(balcao, 'revenue')[1]).toContain('somam na mesma meta')
+    expect(ler(balcao, 'mix').at(-1)).toContain('provador')
+    expect(ler(online, 'revenue')[2]).toContain('WhatsApp')
+    expect(ler(online, 'mix').at(-1)).toContain('mande a foto')
+  })
 
   it('faturamento: quanto falta, por dia e em vendas', () => {
     const [falta, vendas] = ler(lojaExemplo(), 'revenue')
