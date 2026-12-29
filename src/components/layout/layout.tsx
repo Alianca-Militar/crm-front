@@ -5,7 +5,7 @@ import { ROLE_LABEL, useMe } from '../../lib/auth'
 import { useTemplateReviews } from '../../pages/paginas/templates/templates_api'
 import Header, { type HeaderUser, type StoreOption } from '../header/header'
 import Menu from '../menu/menu'
-import { canAccess } from '../menu/nav'
+import { canAccess, homeFor } from '../menu/nav'
 import {
   useMarkAllRead,
   useMarkRead,
@@ -71,9 +71,9 @@ export default function Layout() {
     }
     return <div className="app-loading">{me.error.message}</div>
   }
-  // Tela fora do perfil (ex.: vendedor digitou /campanhas): volta para a Home.
+  // Tela fora do perfil (ex.: vendedor digitou /campanhas): volta para a primeira tela dele.
   if (!canAccess(location.pathname, me.data.role)) {
-    return <Navigate to="/" replace />
+    return <Navigate to={homeFor(me.data.role)} replace />
   }
 
   const user: HeaderUser = {
@@ -104,6 +104,7 @@ export default function Layout() {
       />
       <Header
         user={user}
+        canSearch={canAccess('/clientes', me.data.role)}
         stores={stores}
         store={currentStore}
         onStoreChange={setStore}

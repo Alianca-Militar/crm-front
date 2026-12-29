@@ -21,6 +21,8 @@ export type StoreOption = { value: string; label: string }
 
 type HeaderProps = {
   user: HeaderUser
+  /** A busca abre Clientes: quem não entra lá (G&G) não vê o campo. */
+  canSearch?: boolean
   stores: StoreOption[]
   store: string
   onStoreChange: (value: string) => void
@@ -39,6 +41,7 @@ function initials(nome: string) {
 
 export default function Header({
   user,
+  canSearch = true,
   stores,
   store,
   onStoreChange,
@@ -66,19 +69,21 @@ export default function Header({
         <span className="app-header-crumb">{crumb}</span>
       </div>
 
-      <form className="app-header-search" role="search" onSubmit={handleSearch}>
-        <IconSearch size={18} />
-        <label htmlFor="app-header-search-input" className="sr-only">
-          Buscar
-        </label>
-        <input
-          id="app-header-search-input"
-          type="search"
-          placeholder="Buscar cliente, CPF, telefone…"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </form>
+      {canSearch && (
+        <form className="app-header-search" role="search" onSubmit={handleSearch}>
+          <IconSearch size={18} />
+          <label htmlFor="app-header-search-input" className="sr-only">
+            Buscar
+          </label>
+          <input
+            id="app-header-search-input"
+            type="search"
+            placeholder="Buscar cliente, CPF, telefone…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </form>
+      )}
 
       <label className="app-header-store">
         Loja

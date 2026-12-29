@@ -15,7 +15,8 @@ const ROLE_DESC: Record<Role, string> = {
   admin: 'Acesso total, em todas as lojas, inclusive Admin',
   gerente: 'Campanhas, relatórios e equipe das suas lojas',
   analista: 'Campanhas, resultados, clientes, bloqueios e relatórios',
-  vendedor: 'Busca de cliente, ficha e o botão de bloqueio',
+  vendedor: 'Busca de cliente, ficha, botão de bloqueio e as metas da loja',
+  rh: 'Só as metas das suas lojas, com o fechamento e o pagamento do bônus',
 }
 
 function fullName(u: UserAccount) {

@@ -16,7 +16,7 @@ import {
   useSendAccessLink,
 } from './usuarios_api'
 
-const ROLES = ['admin', 'gerente', 'analista', 'vendedor'] as const
+const ROLES = ['admin', 'gerente', 'analista', 'vendedor', 'rh'] as const
 
 // Sem campo de senha: a pessoa recebe por e-mail o link para criar a dela.
 const schema = z.object({

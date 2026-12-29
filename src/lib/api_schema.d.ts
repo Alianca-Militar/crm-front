@@ -998,6 +998,76 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/goals/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Metas, vendas e bônus do mês nas lojas do usuário. */
+    get: operations['goals_retrieve']
+    /** @description Grava a meta de uma loja num mês. */
+    put: operations['goals_update']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/goals/closings/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** @description Fecha o mês da loja: guarda o resultado e o valor de cada pessoa. */
+    post: operations['goals_closings_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/goals/closings/{id}/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** @description Reabre o mês (só antes de pagar). */
+    delete: operations['goals_closings_destroy']
+    options?: never
+    head?: never
+    /** @description Marca (ou desmarca) o pagamento do mês fechado. */
+    patch: operations['goals_closings_partial_update']
+    trace?: never
+  }
+  '/api/goals/closings/{id}/export/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Excel do mês fechado, para a folha. Fica registrado no log. */
+    get: operations['goals_closings_export_retrieve']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/integration-logs/': {
     parameters: {
       query?: never
@@ -1784,6 +1854,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/reports/channels/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Vendas do período por loja e mês, separadas em online e presencial. */
+    get: operations['reports_channels_list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/reports/customers/': {
     parameters: {
       query?: never
@@ -2320,6 +2407,15 @@ export interface components {
       sent: boolean
       error: string | null
     }
+    Addon: {
+      category: string
+      orders: number
+      /**
+       * Format: decimal
+       * @description Preço médio da peça
+       */
+      price: string | null
+    }
     AttributedCampaign: {
       id: number
       name: string
@@ -2410,6 +2506,95 @@ export interface components {
      * @enum {string}
      */
     BodyFormatEnum: 'text' | 'html'
+    Bonus: {
+      size: components['schemas']['SizeEnum']
+      /** @description Faturamento em 85% da meta ou mais */
+      unlocked: boolean
+      /**
+       * Format: decimal
+       * @description Faturamento que abre a chave
+       */
+      gate_value: string
+      metrics: components['schemas']['BonusMetrics']
+      /** Format: decimal */
+      reached: string
+      /** Format: decimal */
+      boost: string
+      /**
+       * Format: decimal
+       * @description Por vendedor, se o mês fechasse agora
+       */
+      total: string
+      /**
+       * Format: decimal
+       * @description Todas as metas batidas, sem acelerador
+       */
+      full: string
+      /**
+       * Format: decimal
+       * @description Com o acelerador no máximo
+       */
+      max: string
+      /**
+       * Format: decimal
+       * @description Metas em montagem (NPS)
+       */
+      pending: string
+    }
+    BonusMetric: {
+      /** @description false = em montagem, fora do bônus */
+      active: boolean
+      /** Format: decimal */
+      value: string | null
+      /** Format: decimal */
+      goal: string | null
+      /** Format: decimal */
+      ratio: string | null
+      /**
+       * Format: decimal
+       * @description Valor da meta batida
+       */
+      full: string
+      /**
+       * Format: decimal
+       * @description Alcançado; só vale com a chave aberta
+       */
+      reached: string
+      /**
+       * Format: decimal
+       * @description Liberado: alcançado e com a chave aberta
+       */
+      released: string
+      next: components['schemas']['BonusStep'] | null
+    }
+    BonusMetrics: {
+      revenue: components['schemas']['BonusMetric']
+      mix: components['schemas']['BonusMetric']
+      ticket: components['schemas']['BonusMetric']
+      nps: components['schemas']['BonusMetric']
+    }
+    BonusPerson: {
+      name: string
+      /** Format: decimal */
+      percent: string
+      /** Format: decimal */
+      amount: string
+      note?: string
+    }
+    BonusStep: {
+      /** Format: decimal */
+      ratio: string
+      /**
+       * Format: decimal
+       * @description Quanto a meta passa a liberar
+       */
+      amount: string
+      /**
+       * Format: decimal
+       * @description Resultado que alcança o degrau
+       */
+      value: string
+    }
     Campaign: {
       readonly id: number
       readonly store: number
@@ -2593,6 +2778,31 @@ export interface components {
      * @enum {string}
      */
     ChannelEnum: 'loja' | 'online' | 'whatsapp' | 'outro'
+    ChannelFigures: {
+      orders: number
+      /**
+       * Format: decimal
+       * @description Valor bruto dos itens
+       */
+      revenue: string
+      /**
+       * Format: decimal
+       * @description Fora da farda
+       */
+      mix: string
+      /** Format: decimal */
+      avg_ticket: string | null
+      /** Format: decimal */
+      mix_per_sale: string | null
+    }
+    ChannelMonth: {
+      /** Format: date */
+      month: string
+      online: components['schemas']['ChannelFigures']
+      store: components['schemas']['ChannelFigures']
+      /** @description Venda sem forma de pagamento */
+      unknown: components['schemas']['ChannelFigures']
+    }
     City: {
       readonly id: number
       state: number
@@ -2607,6 +2817,35 @@ export interface components {
     }
     CloseRequest: {
       reason: string
+    }
+    Closing: {
+      id: number
+      /**
+       * Format: decimal
+       * @description Por vendedor, mês inteiro
+       */
+      amount: string
+      /** Format: date-time */
+      closed_at: string
+      closed_by: string | null
+      /** Format: date */
+      paid_on: string | null
+      people: components['schemas']['BonusPerson'][] | null
+      /** Format: decimal */
+      people_total: string | null
+    }
+    ClosingCreateRequest: {
+      store: number
+      /** Format: date */
+      month: string
+      people: components['schemas']['ClosingPersonRequest'][]
+    }
+    ClosingPersonRequest: {
+      name: string
+      /** Format: decimal */
+      percent: string
+      /** @default  */
+      note: string
     }
     CollectorPing: {
       store: string
@@ -3023,6 +3262,99 @@ export interface components {
       field: string
       filled: number
     }
+    GoalActual: {
+      /** @description Número de vendas pagas */
+      orders: number
+      /** Format: decimal */
+      revenue: string
+      /**
+       * Format: decimal
+       * @description Fora da farda
+       */
+      mix: string
+      /**
+       * Format: decimal
+       * @description Itens sem grupo: não contam fora da farda
+       */
+      ungrouped: string
+      /** Format: decimal */
+      mix_per_sale: string | null
+      /** Format: decimal */
+      avg_ticket: string | null
+      /** @description Vendas sem nenhum item fora da farda */
+      uniform_only_orders: number
+      /** @description Vendas de uma peça só */
+      single_piece_orders: number
+    }
+    GoalDay: {
+      /** Format: date */
+      day: string
+      open: boolean
+      orders: number
+      /** Format: decimal */
+      revenue: string
+      /** Format: decimal */
+      mix: string
+      /**
+       * Format: decimal
+       * @description Meta somada até o dia
+       */
+      goal_so_far: string | null
+    }
+    GoalMonth: {
+      /** Format: date */
+      month: string
+      goal: components['schemas']['GoalValues'] | null
+      actual: components['schemas']['GoalActual']
+      /** Format: decimal */
+      bonus: string | null
+    }
+    GoalUpdateRequest: {
+      store: number
+      /**
+       * Format: date
+       * @description Dia 1 do mês
+       */
+      month: string
+      /** Format: decimal */
+      revenue: string
+      /** Format: decimal */
+      mix_per_sale: string
+      /** Format: decimal */
+      avg_ticket: string
+      size: (components['schemas']['SizeEnum'] | components['schemas']['NullEnum']) | null
+      /**
+       * @description Repete porte, fora da farda e ticket nos próximos meses do ano
+       * @default false
+       */
+      following: boolean
+    }
+    GoalValues: {
+      /** Format: decimal */
+      revenue: string
+      /** Format: decimal */
+      mix_per_sale: string
+      /** Format: decimal */
+      avg_ticket: string
+      size?:
+        | (
+            | components['schemas']['SizeEnum']
+            | components['schemas']['BlankEnum']
+            | components['schemas']['NullEnum']
+          )
+        | null
+      /** Format: decimal */
+      nps?: string | null
+    }
+    GoalsPanel: {
+      /** Format: date */
+      month: string
+      /** Format: date */
+      today: string
+      can_pay: boolean
+      can_edit: boolean
+      stores: components['schemas']['StoreGoals'][]
+    }
     Group: {
       name: string
       orders: number
@@ -3061,7 +3393,7 @@ export interface components {
     ImportStatus: {
       store_id: number
       store_name: string
-      state: components['schemas']['StateEnum']
+      state: components['schemas']['ImportStatusStateEnum']
       /** Format: date-time */
       last_success_at: string | null
       /** @description Vendas novas na última rodada */
@@ -3080,6 +3412,14 @@ export interface components {
       next_run: string
       error: string | null
     }
+    /**
+     * @description * `ok` - ok
+     *     * `late` - late
+     *     * `error` - error
+     *     * `never` - never
+     * @enum {string}
+     */
+    ImportStatusStateEnum: 'ok' | 'late' | 'error' | 'never'
     Indicators: {
       orders: number
       /** Format: decimal */
@@ -3714,6 +4054,10 @@ export interface components {
       frequency_cap_days?: number
       notes?: string | null
     }
+    PatchedClosingPaidRequest: {
+      /** Format: date */
+      paid_on?: string | null
+    }
     /** @description Lápis do card Dados da ficha. A UF vem da cidade. */
     PatchedCustomerEditRequest: {
       name?: string
@@ -3948,6 +4292,35 @@ export interface components {
       websites?: string[]
       vertical?: components['schemas']['VerticalEnum']
     }
+    Progress: {
+      state: components['schemas']['ProgressStateEnum']
+      /** @description Dias de loja aberta, contando hoje */
+      open_days_left: number
+      /** Format: decimal */
+      today_goal: string | null
+      /**
+       * Format: decimal
+       * @description Por dia útil, até o fim do mês
+       */
+      per_day: string | null
+      /** @description Vendas que ainda devem vir */
+      orders_ahead: number | null
+      projection: components['schemas']['Projection'] | null
+    }
+    /**
+     * @description * `future` - future
+     *     * `open` - open
+     *     * `over` - over
+     * @enum {string}
+     */
+    ProgressStateEnum: 'future' | 'open' | 'over'
+    Projection: {
+      /** Format: decimal */
+      revenue: string
+      /** Format: decimal */
+      ratio: string
+      bonus: components['schemas']['Bonus'] | null
+    }
     /**
      * @description * `GREEN` - Verde
      *     * `YELLOW` - Amarelo
@@ -3996,9 +4369,10 @@ export interface components {
      *     * `gerente` - gerente
      *     * `analista` - analista
      *     * `vendedor` - vendedor
+     *     * `rh` - rh
      * @enum {string}
      */
-    RoleEnum: 'admin' | 'gerente' | 'analista' | 'vendedor'
+    RoleEnum: 'admin' | 'gerente' | 'analista' | 'vendedor' | 'rh'
     Sale: {
       readonly id: number
       /** Format: date-time */
@@ -4110,6 +4484,20 @@ export interface components {
       value: unknown
       description?: string | null
     }
+    SizeAverage: {
+      months: number
+      /** Format: decimal */
+      revenue: string
+      size: components['schemas']['SizeEnum']
+    }
+    /**
+     * @description * `GG` - GG
+     *     * `G` - G
+     *     * `M` - M
+     *     * `P` - P
+     * @enum {string}
+     */
+    SizeEnum: 'GG' | 'G' | 'M' | 'P'
     /**
      * @description * `button` - Botão
      *     * `whatsapp_preference` - Preferência do WhatsApp
@@ -4133,14 +4521,6 @@ export interface components {
       code: string
       state: string
     }
-    /**
-     * @description * `ok` - ok
-     *     * `late` - late
-     *     * `error` - error
-     *     * `never` - never
-     * @enum {string}
-     */
-    StateEnum: 'ok' | 'late' | 'error' | 'never'
     Store: {
       readonly id: number
       code: string
@@ -4163,10 +4543,38 @@ export interface components {
       /** Format: date-time */
       readonly updated_at: string
     }
+    StoreChannels: {
+      store_id: number
+      name: string
+      online: components['schemas']['ChannelFigures']
+      store: components['schemas']['ChannelFigures']
+      /** @description Venda sem forma de pagamento */
+      unknown: components['schemas']['ChannelFigures']
+      months: components['schemas']['ChannelMonth'][]
+    }
     StoreCount: {
       store_id: number | null
       name: string
       customers: number
+    }
+    StoreGoals: {
+      store_id: number
+      code: string
+      name: string
+      goal: components['schemas']['GoalValues'] | null
+      actual: components['schemas']['GoalActual']
+      bonus: components['schemas']['Bonus'] | null
+      progress: components['schemas']['Progress']
+      days: components['schemas']['GoalDay'][]
+      /** @description Fora da farda que mais sai nos últimos 90 dias */
+      addons: components['schemas']['Addon'][]
+      /** @description Os 12 meses do ano */
+      year: components['schemas']['GoalMonth'][]
+      /** @description Referência do porte (só admin) */
+      average: components['schemas']['SizeAverage'] | null
+      closing: components['schemas']['Closing'] | null
+      /** @description Nomes do último fechamento */
+      team: string[] | null
     }
     StoreIndicators: {
       store_id: number
@@ -6262,6 +6670,147 @@ export interface operations {
       }
     }
   }
+  goals_retrieve: {
+    parameters: {
+      query?: {
+        /** @description Vazio: mês de hoje ou o próximo com meta */
+        month?: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GoalsPanel']
+        }
+      }
+    }
+  }
+  goals_update: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GoalUpdateRequest']
+        'application/x-www-form-urlencoded': components['schemas']['GoalUpdateRequest']
+        'multipart/form-data': components['schemas']['GoalUpdateRequest']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GoalsPanel']
+        }
+      }
+    }
+  }
+  goals_closings_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ClosingCreateRequest']
+        'application/x-www-form-urlencoded': components['schemas']['ClosingCreateRequest']
+        'multipart/form-data': components['schemas']['ClosingCreateRequest']
+      }
+    }
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GoalsPanel']
+        }
+      }
+    }
+  }
+  goals_closings_destroy: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GoalsPanel']
+        }
+      }
+    }
+  }
+  goals_closings_partial_update: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['PatchedClosingPaidRequest']
+        'application/x-www-form-urlencoded': components['schemas']['PatchedClosingPaidRequest']
+        'multipart/form-data': components['schemas']['PatchedClosingPaidRequest']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GoalsPanel']
+        }
+      }
+    }
+  }
+  goals_closings_export_retrieve: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: number
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/octet-stream': string
+        }
+      }
+    }
+  }
   integration_logs_list: {
     parameters: {
       query?: {
@@ -7759,6 +8308,28 @@ export interface operations {
           'application/json': {
             [key: string]: unknown
           }
+        }
+      }
+    }
+  }
+  reports_channels_list: {
+    parameters: {
+      query: {
+        end: string
+        start: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StoreChannels'][]
         }
       }
     }

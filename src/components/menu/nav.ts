@@ -14,6 +14,7 @@ import {
   IconLinks,
   IconLogs,
   IconLojas,
+  IconMetas,
   IconProdutos,
   IconRelatorios,
   IconResultados,
@@ -41,7 +42,8 @@ export type NavGroup = {
 }
 
 // Quem vê cada item (o backend também recusa com 403 o que o perfil não pode).
-const ALL: Role[] = ['admin', 'gerente', 'analista', 'vendedor']
+const CRM: Role[] = ['admin', 'gerente', 'analista', 'vendedor']
+const ALL: Role[] = [...CRM, 'rh'] // G&G entra só em Metas
 const OFFICE: Role[] = ['admin', 'gerente', 'analista']
 const MANAGERS: Role[] = ['admin', 'gerente']
 const ADMIN: Role[] = ['admin']
@@ -52,7 +54,8 @@ export const navGroups: NavGroup[] = [
     title: 'Relacionamento',
     section: 'Relacionamento',
     items: [
-      { key: 'home', to: '/', label: 'Home', icon: IconHome, section: 'CRM', roles: ALL },
+      { key: 'home', to: '/', label: 'Home', icon: IconHome, section: 'CRM', roles: CRM },
+      { key: 'metas', to: '/metas', label: 'Metas', icon: IconMetas, roles: ALL },
       {
         key: 'campanhas',
         to: '/campanhas',
@@ -68,7 +71,7 @@ export const navGroups: NavGroup[] = [
         section: 'Campanhas',
         roles: OFFICE,
       },
-      { key: 'clientes', to: '/clientes', label: 'Clientes', icon: IconClientes, roles: ALL },
+      { key: 'clientes', to: '/clientes', label: 'Clientes', icon: IconClientes, roles: CRM },
       { key: 'vendas', to: '/vendas', label: 'Vendas', icon: IconVendas, roles: OFFICE },
       {
         key: 'bloqueios',
@@ -77,7 +80,7 @@ export const navGroups: NavGroup[] = [
         icon: IconBloqueios,
         roles: OFFICE,
       },
-      { key: 'conversas', to: '/conversas', label: 'Conversas', icon: IconConversas, roles: ALL },
+      { key: 'conversas', to: '/conversas', label: 'Conversas', icon: IconConversas, roles: CRM },
       {
         key: 'templates',
         to: '/templates',
@@ -203,4 +206,9 @@ export function canAccess(pathname: string, role: Role): boolean {
   if (activeKey === null) return true
   const item = navGroups.flatMap((g) => g.items).find((i) => i.key === activeKey)
   return !item || item.roles.includes(role)
+}
+
+/** Primeira tela do perfil: a Home, ou o primeiro item do menu de quem não tem Home. */
+export function homeFor(role: Role): string {
+  return visibleGroups(role)[0]?.items[0]?.to ?? '/admin/perfil'
 }

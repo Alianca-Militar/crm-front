@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canAccess, getRouteInfo, visibleGroups } from './nav'
+import { canAccess, getRouteInfo, homeFor, visibleGroups } from './nav'
 
 describe('getRouteInfo', () => {
   it('marca a Home na raiz', () => {
@@ -23,14 +23,15 @@ const keys = (role: Parameters<typeof visibleGroups>[0]) =>
   visibleGroups(role).flatMap((g) => g.items.map((i) => i.key))
 
 describe('menu por perfil', () => {
-  it('vendedor vê só Home, Clientes e Conversas, sem o grupo Admin', () => {
-    expect(keys('vendedor')).toEqual(['home', 'clientes', 'conversas'])
+  it('vendedor vê só Home, Metas, Clientes e Conversas, sem o grupo Admin', () => {
+    expect(keys('vendedor')).toEqual(['home', 'metas', 'clientes', 'conversas'])
     expect(visibleGroups('vendedor').map((g) => g.key)).toEqual(['crm'])
   })
 
   it('analista vê as telas do CRM, sem Gatilhos e sem Admin', () => {
     expect(keys('analista')).toEqual([
       'home',
+      'metas',
       'campanhas',
       'resultados',
       'clientes',
@@ -50,7 +51,13 @@ describe('menu por perfil', () => {
 
   it('admin vê tudo', () => {
     const all = visibleGroups('admin').flatMap((g) => g.items)
-    expect(all).toHaveLength(19)
+    expect(all).toHaveLength(20)
+  })
+
+  it('G&G vê só Metas, que é a primeira tela dela', () => {
+    expect(keys('rh')).toEqual(['metas'])
+    expect(homeFor('rh')).toBe('/metas')
+    expect(homeFor('vendedor')).toBe('/')
   })
 
   it('sem perfil não vê nada', () => {
@@ -73,6 +80,13 @@ describe('canAccess', () => {
     expect(canAccess('/clientes/123', 'vendedor')).toBe(true)
     expect(canAccess('/conversas', 'vendedor')).toBe(true)
     expect(canAccess('/admin/perfil', 'vendedor')).toBe(true)
+  })
+
+  it('G&G não abre a Home, clientes nem conversas', () => {
+    for (const url of ['/', '/clientes', '/conversas', '/vendas', '/relatorios', '/admin/usuarios'])
+      expect(canAccess(url, 'rh')).toBe(false)
+    expect(canAccess('/metas', 'rh')).toBe(true)
+    expect(canAccess('/admin/perfil', 'rh')).toBe(true)
   })
 
   it('gerente não abre Usuários nem Configurações', () => {
