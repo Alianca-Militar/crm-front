@@ -3,7 +3,7 @@ import { DEGRAUS, NOME, pct, reaisBonus } from './metas_utils'
 
 const CHAVES: Chave[] = ['revenue', 'mix', 'ticket', 'nps']
 
-/** A regra do bônus em quatro passos e a tabela de valores do porte da loja. */
+/** A regra do bônus em cinco passos e a tabela de valores do porte da loja. */
 export default function ComoFunciona({ bonus }: { bonus: Bonus }) {
   return (
     <section className="card metas-regras" aria-labelledby="metas-regras">
@@ -23,6 +23,9 @@ export default function ComoFunciona({ bonus }: { bonus: Bonus }) {
           <li>
             <strong>Passar da meta acelera.</strong> Faturamento em 110% soma 10% no bônus todo. Em
             120%, soma 20%.
+          </li>
+          <li>
+            <strong>Vale o valor líquido.</strong> O desconto dado no caixa sai da conta das metas.
           </li>
           <li>
             <strong>O resultado é da loja.</strong> Todos ganham juntos. Quem trabalhou parte do mês

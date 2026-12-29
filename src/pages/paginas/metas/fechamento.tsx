@@ -330,7 +330,7 @@ export default function FechamentoCard({
       ) : (
         <p className="metas-explica">
           O fechamento de {nomeMes(mes)} abre em {diaMes(somaMeses(mes, 1))}. Feche a partir do dia
-          5, depois de conferir as trocas e devoluções: o CRM ainda não desconta essas vendas.
+          5. Trocas e devoluções ainda não entram na conta.
         </p>
       )}
     </section>

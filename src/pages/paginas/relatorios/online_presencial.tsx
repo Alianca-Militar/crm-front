@@ -115,7 +115,7 @@ export default function OnlinePresencial({ range }: { range: DateRange }) {
       </div>
       <p className="relatorios-note canais-nota">
         Online são as vendas pagas em “PIX online” ou “SIPAG (online)” no caixa. As outras formas
-        contam como presencial. Valores antes do desconto do caixa, sem o frete.
+        contam como presencial. Valores já com o desconto do caixa, sem o frete.
       </p>
     </>
   )
