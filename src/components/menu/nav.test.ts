@@ -82,6 +82,13 @@ describe('canAccess', () => {
     expect(canAccess('/admin/perfil', 'vendedor')).toBe(true)
   })
 
+  it('o monitor da loja só abre a tela dele', () => {
+    for (const url of ['/', '/metas', '/clientes', '/conversas', '/admin/perfil', '/notificacoes'])
+      expect(canAccess(url, 'tela')).toBe(false)
+    expect(homeFor('tela')).toBe('/tela-da-loja')
+    expect(visibleGroups('tela')).toEqual([])
+  })
+
   it('G&G não abre a Home, clientes nem conversas', () => {
     for (const url of ['/', '/clientes', '/conversas', '/vendas', '/relatorios', '/admin/usuarios'])
       expect(canAccess(url, 'rh')).toBe(false)

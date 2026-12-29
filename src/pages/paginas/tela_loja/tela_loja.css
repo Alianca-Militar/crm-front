@@ -1,0 +1,477 @@
+/* Tela da loja: tudo em em, e a letra cresce com o monitor. Em 1080p cabe sem rolar. */
+.tela-loja {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-muted);
+  color: var(--ink);
+  font-size: clamp(15px, 0.45vw + 0.81vh, 32px);
+}
+
+.tela-loja .muted {
+  font-size: 1em;
+}
+
+/* Topo */
+.tela-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.6em;
+  padding: 0.7em 1.6em;
+  background: var(--menu-bg);
+  color: #ffffff;
+}
+
+.tela-logo {
+  height: 1.9em;
+}
+
+.tela-onde h1 {
+  margin: 0;
+  font: 700 1.35em/1.1 var(--display);
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.tela-mes {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--menu-text);
+}
+
+.tela-mes button {
+  width: 1.8em;
+  height: 1.6em;
+  padding: 0;
+  border: 0;
+  border-radius: 0.3em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.1em;
+  cursor: pointer;
+}
+
+.tela-mes button:hover:not(:disabled) {
+  background: var(--menu-hover);
+}
+
+.tela-mes button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.tela-acoes {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.85em;
+}
+
+.tela-hora {
+  margin-right: 0.6em;
+  color: var(--menu-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.tela-hora.parada {
+  color: #ffb4a8;
+  font-weight: 600;
+}
+
+.tela-acoes button,
+.tela-acoes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.4em;
+  padding: 0 0.9em;
+  border: 1px solid var(--menu-border);
+  border-radius: 0.45em;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tela-acoes button:hover,
+.tela-acoes a:hover {
+  background: var(--menu-hover);
+}
+
+.tela-acoes button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ink);
+}
+
+/* Abas */
+.tela-abas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.tela-abas button {
+  min-height: 2.4em;
+  padding: 0 1em;
+  border: 0;
+  border-radius: 0.45em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tela-topo .tela-abas button[aria-selected='true'] {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.tela-abas.principal {
+  gap: 0 0.4em;
+  padding: 0 1.6em;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.tela-abas.principal button {
+  min-height: 2.7em;
+  border-radius: 0;
+  border-bottom: 0.22em solid transparent;
+  font-size: 1.1em;
+  color: var(--text-subtle);
+}
+
+.tela-abas.principal button[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--ink);
+}
+
+.tela-abas .badge {
+  margin-left: auto;
+  font-size: 0.85em;
+}
+
+.tela-corpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1em 1.6em;
+}
+
+.tela-loja .card,
+.tela-loja .card-dark {
+  padding: 1.1em 1.3em;
+  gap: 0.8em;
+}
+
+/* Números da equipe */
+.tela-numeros {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: 1em;
+}
+
+.tela-bonus {
+  justify-content: center;
+}
+
+.tela-bonus .metas-hero-valor {
+  gap: 0.35em;
+  font-size: 1em;
+}
+
+.tela-bonus .metas-hero-label {
+  font-size: 1.15em;
+}
+
+.tela-bonus .metas-hero-valor .display-num {
+  font-size: 4.6em;
+}
+
+.tela-bonus .ganho {
+  color: #6fd3a0;
+}
+
+.tela-bonus .muted,
+.tela-bonus .metas-projecao {
+  color: var(--menu-text);
+}
+
+.tela-bonus .metas-projecao strong {
+  color: #ffffff;
+}
+
+.tela-bonus-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  line-height: 1.4;
+}
+
+.tela-bonus-texto p {
+  margin: 0;
+}
+
+.tela-faturamento {
+  justify-content: space-between;
+}
+
+.tela-faturamento .metas-numeros {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6em 1.2em;
+  padding: 0 0 0.9em;
+  border-top: 0;
+}
+
+.tela-faturamento .metas-numero {
+  gap: 0.3em;
+}
+
+.tela-faturamento .kpi-label {
+  font-size: 0.95em;
+}
+
+.tela-faturamento .metas-numero .display-num {
+  font-size: 2.2em;
+}
+
+.tela-faturamento .kpi-sub {
+  font-size: 0.85em;
+}
+
+.tela-loja .metas-regua {
+  gap: 0.6em;
+}
+
+.tela-loja .metas-regua-topo .display-num {
+  font-size: 2em;
+}
+
+.tela-loja .metas-barra {
+  height: 0.9em;
+  border-radius: 0.45em;
+  margin-bottom: 1em;
+}
+
+.tela-loja .metas-barra > span {
+  border-radius: 0.45em;
+}
+
+.tela-loja .metas-barra > i > span {
+  font-size: 0.8em;
+}
+
+.tela-loja .metas-marcos,
+.tela-loja .metas-degraus {
+  gap: 0.5em;
+}
+
+.tela-loja .metas-marcos li,
+.tela-loja .metas-degraus li {
+  padding: 0.45em 0.7em;
+  font-size: 0.85em;
+}
+
+.tela-loja .metas-marcos strong,
+.tela-loja .metas-degraus strong {
+  font-size: 1.2em;
+}
+
+.tela-metas {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19em), 1fr));
+  gap: 1em;
+}
+
+.tela-meta-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2em 0.8em;
+  min-height: 1.9em;
+}
+
+.tela-meta-topo h2 {
+  margin: 0;
+  font-size: 1.2em;
+  font-weight: 700;
+}
+
+.tela-loja .badge {
+  font-size: 0.85em;
+}
+
+.tela-loja .metas-valor .display-num {
+  font-size: 2.9em;
+}
+
+.tela-loja .metas-pct {
+  font-size: 1.6em;
+}
+
+.tela-loja .ganho {
+  color: var(--ok-icon);
+}
+
+.tela-loja .tela-bonus .ganho {
+  color: #6fd3a0;
+}
+
+.tela-loja .metas-chart-leitura {
+  min-height: 1.4em;
+  font-size: 0.85em;
+}
+
+.tela-proximo {
+  margin: auto 0 0;
+}
+
+.tela-montagem {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 2em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9em;
+  color: var(--text-subtle);
+}
+
+/* Regras */
+.tela-regras {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 1.2em;
+}
+
+.tela-regras-titulo {
+  margin: 0;
+  font: 700 2.6em/1 var(--display);
+  text-transform: uppercase;
+}
+
+.tela-passos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+  gap: 1.2em 1.6em;
+}
+
+.tela-passos li {
+  counter-increment: passo;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  line-height: 1.4;
+}
+
+.tela-passos li::before {
+  content: counter(passo);
+  font: 700 3em/1 var(--display);
+  color: var(--accent);
+}
+
+.tela-passos strong {
+  font-size: 1.15em;
+  line-height: 1.2;
+}
+
+.tela-tabelas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr));
+  gap: 1em;
+}
+
+.tela-tabelas h3,
+.tela-tabelas p {
+  margin: 0;
+}
+
+.tela-tabelas h3 {
+  font-size: 1.2em;
+}
+
+.tela-tabelas .table {
+  font-size: 1em;
+}
+
+.tela-tabelas .table th {
+  font-size: 0.9em;
+}
+
+.tela-nota {
+  margin: 0;
+  color: var(--text-subtle);
+}
+
+@media (max-width: 1100px) {
+  .tela-numeros {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .tela-topo,
+  .tela-abas.principal,
+  .tela-corpo {
+    padding-inline: 1em;
+  }
+}
+
+@media (max-width: 640px) {
+  .tela-faturamento .metas-numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tela-acoes {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* No celular não há monitor para alternar nem tela para encher. */
+  .tela-acoes .tela-de-monitor {
+    display: none;
+  }
+
+  .tela-loja .metas-valor .display-num {
+    font-size: 2.4em;
+  }
+
+  .tela-loja .metas-valor {
+    column-gap: 0.5em;
+  }
+
+  .tela-abas.principal {
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .tela-abas.principal button {
+    padding: 0 0.4em;
+    font-size: 1em;
+  }
+
+  .tela-abas.principal .badge {
+    order: -1;
+    margin: 0.5em 0 0;
+  }
+}

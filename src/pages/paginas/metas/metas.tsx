@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
+import { TELA_DA_LOJA } from '../../../components/menu/nav'
 import MsgNok from '../../../components/msg_nok/msg_nok'
 import MsgOk from '../../../components/msg_ok/msg_ok'
 import Ano from './ano'
@@ -144,6 +146,15 @@ export default function Metas() {
                 ›
               </button>
             </div>
+            {loja?.bonus && (
+              <Link
+                className="btn sm"
+                to={`${TELA_DA_LOJA}?loja=${loja.code}&aba=${loja.channel}`}
+                target="_blank"
+              >
+                Tela da loja
+              </Link>
+            )}
             {painel.can_edit && loja && !loja.closing && (
               <button type="button" className="btn sm" onClick={() => setEditando(true)}>
                 Editar meta

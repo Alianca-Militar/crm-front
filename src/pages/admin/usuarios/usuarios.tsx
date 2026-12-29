@@ -17,6 +17,7 @@ const ROLE_DESC: Record<Role, string> = {
   analista: 'Campanhas, resultados, clientes, bloqueios e relatórios',
   vendedor: 'Busca de cliente, ficha, botão de bloqueio e as metas da loja',
   rh: 'Só as metas das suas lojas, com o fechamento e o pagamento do bônus',
+  tela: 'Monitor da loja: só a tela de metas e regras do bônus, sem editar nada',
 }
 
 function fullName(u: UserAccount) {
