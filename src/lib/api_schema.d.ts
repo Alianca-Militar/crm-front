@@ -2782,7 +2782,7 @@ export interface components {
       orders: number
       /**
        * Format: decimal
-       * @description Valor bruto dos itens
+       * @description Itens com o desconto do caixa, sem o frete
        */
       revenue: string
       /**

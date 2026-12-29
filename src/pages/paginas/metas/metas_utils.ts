@@ -60,7 +60,8 @@ export const NOME: Record<Chave, string> = {
 }
 
 export const EXPLICA: Record<Chave, string> = {
-  revenue: 'Tudo que a loja vendeu no mês, no balcão e online, antes do desconto do caixa.',
+  revenue:
+    'Tudo que a loja vendeu no mês, no balcão e online, já com o desconto do caixa e sem o frete.',
   mix: 'Quanto cada venda leva, em média, em itens que não são farda. Insígnia conta.',
   ticket: 'Valor médio de cada venda: o faturamento dividido pelo número de vendas.',
   nps: 'Mostra se o cliente indicaria a loja para um colega.',
