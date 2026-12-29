@@ -19,6 +19,7 @@ import EmailEditor from './pages/paginas/templates/email_editor'
 import TemplateEditar from './pages/paginas/templates/template_editar'
 import Conversas from './pages/paginas/conversas/conversas'
 import Gatilhos from './pages/paginas/gatilhos/gatilhos'
+import Metas from './pages/paginas/metas/metas'
 import Relatorios from './pages/paginas/relatorios/relatorios'
 import Notificacoes from './pages/paginas/notificacoes/notificacoes'
 
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
     element: <Layout />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'metas', element: <Metas /> },
       { path: 'campanhas', element: <Campanhas /> },
       { path: 'campanhas/nova', element: <NovaCampanha /> },
       { path: 'campanhas/:id', element: <NovaCampanha /> },

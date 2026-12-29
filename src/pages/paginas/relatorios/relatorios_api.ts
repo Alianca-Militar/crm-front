@@ -99,3 +99,19 @@ export function useIndicatorsReport(range: DateRange) {
     placeholderData: keepPreviousData,
   })
 }
+
+export type StoreChannels = Schemas['StoreChannels']
+
+/** Vendas online e presenciais do período, por loja e mês. */
+export function useChannelsReport(range: DateRange) {
+  return useQuery({
+    queryKey: ['reports', 'channels', range.start, range.end],
+    queryFn: () =>
+      call(
+        client.GET('/api/reports/channels/', {
+          params: { query: { start: range.start, end: range.end } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  })
+}

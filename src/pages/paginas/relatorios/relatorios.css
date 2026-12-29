@@ -807,3 +807,85 @@
 .ind-table .ind-total td {
   font-weight: 700;
 }
+
+/* Online e presencial */
+.canais-lojas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.canais-barra {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.canais-barra > span {
+  flex-basis: 0;
+  min-width: 2px;
+  border-radius: 3px;
+}
+
+.canais-barra .online,
+.canais-coluna:first-child .kpi-label::before {
+  background: var(--accent);
+}
+
+.canais-barra .presencial,
+.canais-coluna:last-child .kpi-label::before {
+  background: #4a433d;
+}
+
+.canais-colunas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.canais-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.canais-coluna .kpi-label::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 2px;
+}
+
+.canais-coluna .display-num {
+  font-size: 34px;
+}
+
+.canais-coluna dl {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.canais-coluna dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--divider);
+}
+
+.canais-coluna dt {
+  color: var(--text-subtle);
+}
+
+.canais-coluna dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.canais-nota {
+  margin: 0;
+  padding: 0;
+}

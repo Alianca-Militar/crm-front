@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 
-export type Role = 'admin' | 'gerente' | 'analista' | 'vendedor'
+export type Role = 'admin' | 'gerente' | 'analista' | 'vendedor' | 'rh'
 
 export type Me = {
   id: number
@@ -20,6 +20,7 @@ export const ROLE_LABEL: Record<Role, string> = {
   gerente: 'Gerente',
   analista: 'Analista',
   vendedor: 'Vendedor',
+  rh: 'Gente & Gestão',
 }
 
 export const meKey = ['auth', 'me'] as const

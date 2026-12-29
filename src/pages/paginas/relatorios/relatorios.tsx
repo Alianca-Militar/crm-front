@@ -20,6 +20,7 @@ import {
   nps,
   relatorios,
 } from './mocks'
+import OnlinePresencial from './online_presencial'
 import { useProductsReport } from './relatorios_api'
 import VendasProduto from './vendas_produto'
 import './relatorios.css'
@@ -76,6 +77,8 @@ export default function Relatorios() {
       </div>
 
       {nome === 'Indicadores' && <Indicadores range={periodo} />}
+
+      {nome === 'Online e presencial' && <OnlinePresencial range={periodo} />}
 
       {nome === 'Vendas por produto' && <VendasProdutoReal range={periodo} />}
 
