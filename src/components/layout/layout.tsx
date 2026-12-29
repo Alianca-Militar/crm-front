@@ -11,6 +11,7 @@ import {
   useMarkRead,
   useRecentNotifications,
 } from '../notifications/notifications_api'
+import VersaoNova from '../versao_nova/versao_nova'
 import './layout.css'
 
 const MENU_KEY = 'crm.menuRecolhido'
@@ -114,6 +115,7 @@ export default function Layout() {
         onMarkAllRead={() => markAllRead.mutate()}
       />
       <main className="app-content">
+        <VersaoNova />
         <Outlet />
       </main>
     </div>
