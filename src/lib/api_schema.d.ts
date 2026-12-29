@@ -522,7 +522,7 @@ export interface paths {
     }
     get?: never
     put?: never
-    /** @description Vendas (ORCAMEN) com os itens (ORCITEM) e as formas de pagamento (OPCAOPAG). */
+    /** @description Vendas (ORCAMEN) com itens (ORCITEM), pagamentos (ORCPARC) e formas (FORMPAG). */
     post: operations['collector_orders_create']
     delete?: never
     options?: never
@@ -3444,6 +3444,14 @@ export interface components {
       }[]
       /** @description Linhas do OPCAOPAG */
       payment_options?: {
+        [key: string]: unknown
+      }[]
+      /** @description Linhas do ORCPARC das vendas (coletor 1.3+). Ausente: venda sem pagamento */
+      payments?: {
+        [key: string]: unknown
+      }[]
+      /** @description Linhas do FORMPAG */
+      payment_methods?: {
         [key: string]: unknown
       }[]
     }
