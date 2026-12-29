@@ -1,7 +1,17 @@
 import { formatDate } from '../../../lib/format'
 import { EQUIPE } from './equipes'
 import type { Bonus, Loja } from './metas_api'
-import { diaMes, MARCOS, nomeMes, pct, plural, reais, reaisBonus, vendidoHoje } from './metas_utils'
+import {
+  CHAVE,
+  diaMes,
+  MARCOS,
+  nomeMes,
+  pct,
+  plural,
+  reais,
+  reaisBonus,
+  vendidoHoje,
+} from './metas_utils'
 
 /** A frase que explica o número grande: travado, destravado, fechado ou ainda por começar. */
 function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string }) {
@@ -29,7 +39,7 @@ function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string 
   if (!bonus.unlocked) {
     return (
       <p>
-        <strong>Bônus travado.</strong> Ele destrava quando a loja chega a 85% da meta de
+        <strong>Bônus travado.</strong> Ele destrava quando a loja chega a {pct(CHAVE)} da meta de
         faturamento. {progress.state === 'over' ? 'Faltaram' : 'Faltam'} {reais(falta)}.
         {guardado > 0 && ` Já há ${reaisBonus(guardado)} conquistados nas metas, esperando isso.`}
       </p>
@@ -64,10 +74,10 @@ function Regua({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
       <div
         className="metas-barra"
         role="img"
-        aria-label={`Faturamento em ${pct(ratio)} da meta; o bônus destrava em 85%`}
+        aria-label={`Faturamento em ${pct(ratio)} da meta; o bônus destrava em ${pct(CHAVE)}`}
       >
         <span style={{ width: `${Math.min(ratio / 1.2, 1) * 100}%` }} />
-        {[0.85, 1].map((r) => (
+        {[CHAVE, 1].map((r) => (
           <i key={r} style={{ left: `${(r / 1.2) * 100}%` }}>
             <span>{pct(r)}</span>
           </i>

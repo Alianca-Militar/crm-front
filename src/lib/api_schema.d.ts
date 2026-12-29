@@ -2508,7 +2508,7 @@ export interface components {
     BodyFormatEnum: 'text' | 'html'
     Bonus: {
       size: components['schemas']['SizeEnum']
-      /** @description Faturamento em 85% da meta ou mais */
+      /** @description Faturamento em 80% da meta ou mais */
       unlocked: boolean
       /**
        * Format: decimal

@@ -1,6 +1,6 @@
 import { type Canal, NOME } from './equipes'
 import type { Bonus, Chave } from './metas_api'
-import { DEGRAUS, pct, reaisBonus } from './metas_utils'
+import { CHAVE, DEGRAUS, pct, reaisBonus } from './metas_utils'
 
 const CHAVES: Chave[] = ['revenue', 'mix', 'ticket', 'sla', 'nps']
 
@@ -18,8 +18,8 @@ export default function ComoFunciona({ bonus, canal }: { bonus: Bonus; canal: Ca
       <div className="metas-regras-corpo">
         <ol>
           <li>
-            <strong>O faturamento abre a porta.</strong> Com a loja abaixo de 85% da meta, nenhum
-            valor é liberado.
+            <strong>O faturamento abre a porta.</strong> Com a loja abaixo de {pct(CHAVE)} da meta,
+            nenhum valor é liberado.
           </li>
           <li>
             <strong>Cada meta paga por degrau.</strong> 90% libera metade, 95% libera 75% e 100%

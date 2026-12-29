@@ -53,7 +53,7 @@ export function lojaExemplo(muda: Partial<Loja> = {}): Loja {
     bonus: {
       size: 'G',
       unlocked: false,
-      gate_value: '131750.00',
+      gate_value: '124000.00',
       reached: '150.00',
       boost: '0.00',
       total: '0.00',

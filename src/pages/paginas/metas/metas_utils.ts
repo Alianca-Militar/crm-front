@@ -58,9 +58,11 @@ export const DEGRAUS = [
   { ratio: 0.95, parte: 0.75 },
   { ratio: 1, parte: 1 },
 ]
+/** Faturamento que destrava o bônus (igual a GATE em sales/bonus.py). */
+export const CHAVE = 0.8
 /** Marcos do faturamento, que abre e acelera o bônus da loja. */
 export const MARCOS = [
-  { ratio: 0.85, titulo: 'Destrava', texto: 'o bônus da loja' },
+  { ratio: CHAVE, titulo: 'Destrava', texto: 'o bônus da loja' },
   { ratio: 0.9, titulo: '90%', texto: 'metade do valor' },
   { ratio: 0.95, titulo: '95%', texto: '75% do valor' },
   { ratio: 1, titulo: 'Meta', texto: 'valor cheio' },
