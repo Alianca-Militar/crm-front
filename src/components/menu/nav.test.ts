@@ -50,7 +50,7 @@ describe('menu por perfil', () => {
 
   it('admin vê tudo', () => {
     const all = visibleGroups('admin').flatMap((g) => g.items)
-    expect(all).toHaveLength(18)
+    expect(all).toHaveLength(19)
   })
 
   it('sem perfil não vê nada', () => {

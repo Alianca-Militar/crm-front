@@ -14,6 +14,7 @@ import {
   IconLinks,
   IconLogs,
   IconLojas,
+  IconProdutos,
   IconRelatorios,
   IconResultados,
   IconTemplates,
@@ -107,6 +108,13 @@ export const navGroups: NavGroup[] = [
         roles: ADMIN,
       },
       { key: 'lojas', to: '/admin/lojas', label: 'Lojas', icon: IconLojas, roles: MANAGERS },
+      {
+        key: 'produtos',
+        to: '/admin/produtos',
+        label: 'Produtos',
+        icon: IconProdutos,
+        roles: ADMIN,
+      },
       { key: 'canais', to: '/admin/canais', label: 'Canais', icon: IconCanais, roles: ADMIN },
       { key: 'links', to: '/admin/links', label: 'Links', icon: IconLinks, roles: ADMIN },
       {

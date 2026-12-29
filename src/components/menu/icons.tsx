@@ -120,6 +120,13 @@ export const IconLinks = (p: IconProps) => (
   </Svg>
 )
 
+export const IconProdutos = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M20 12.5 12.5 20a1.8 1.8 0 0 1-2.5 0L4 14V4h10l6 6a1.8 1.8 0 0 1 0 2.5z" />
+    <path d="M8.5 8.5h.01" />
+  </Svg>
+)
+
 export const IconLogs = (p: IconProps) => (
   <Svg {...p}>
     <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />

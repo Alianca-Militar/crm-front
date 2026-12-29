@@ -25,6 +25,7 @@ import Notificacoes from './pages/paginas/notificacoes/notificacoes'
 import Usuarios from './pages/admin/usuarios/usuarios'
 import Perfil from './pages/admin/perfil/perfil'
 import Lojas from './pages/admin/lojas/lojas'
+import Produtos from './pages/admin/produtos/produtos'
 import Canais from './pages/admin/canais/canais'
 import Links from './pages/admin/links/links'
 import Configuracoes from './pages/admin/configuracoes/configuracoes'
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
       { path: 'admin/usuarios', element: <Usuarios /> },
       { path: 'admin/perfil', element: <Perfil /> },
       { path: 'admin/lojas', element: <Lojas /> },
+      { path: 'admin/produtos', element: <Produtos /> },
       { path: 'admin/canais', element: <Canais /> },
       { path: 'admin/links', element: <Links /> },
       { path: 'admin/configuracoes', element: <Configuracoes /> },
