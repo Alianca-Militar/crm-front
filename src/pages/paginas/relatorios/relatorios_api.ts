@@ -1,6 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { DateRange } from '../../../components/date_range/date_range_utils'
-import { api } from '../../../lib/api'
+import { ApiError, api, ensureCsrf, messageFor } from '../../../lib/api'
 import { call, client, type Schemas } from '../../../lib/api_client'
 import type { ProductLeaf } from './vendas_produto_utils'
 
@@ -113,5 +113,63 @@ export function useChannelsReport(range: DateRange) {
         }),
       ),
     placeholderData: keepPreviousData,
+  })
+}
+
+export type NpsList = Schemas['NpsList']
+export type NpsReport = Schemas['NpsReport']
+export type NpsFigures = Schemas['NpsFigures']
+
+/** Tamanho da lista do NPS de cada loja (o CRM já põe as vendas novas) e as exportações. */
+export function useNpsLists() {
+  return useQuery({
+    queryKey: ['nps', 'lists'],
+    queryFn: () => call(client.GET('/api/nps/lists/')),
+  })
+}
+
+/** Satisfação com o atendimento por loja, das pesquisas exportadas no período. */
+export function useNpsReport(range: DateRange) {
+  return useQuery({
+    queryKey: ['nps', 'report', range.start, range.end],
+    queryFn: () =>
+      call(
+        client.GET('/api/reports/nps/', {
+          params: { query: { start: range.start, end: range.end } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Baixa o CSV da loja para a FastZap. Sem data, exporta a lista e ela zera; com data, baixa de novo. */
+async function downloadNps(store: number, date?: string) {
+  const token = await ensureCsrf()
+  const response = await fetch('/api/nps/export/', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'X-CSRFToken': token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(date ? { store, date } : { store }),
+  })
+  if (!response.ok) {
+    const body: unknown = await response.json().catch(() => null)
+    const { message, fields } = messageFor(response.status, body)
+    throw new ApiError(response.status, Object.values(fields)[0]?.[0] ?? message, fields)
+  }
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const name = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'nps.csv'
+  const url = URL.createObjectURL(await response.blob())
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export function useExportNps() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ store, date }: { store: number; date?: string }) => downloadNps(store, date),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['nps'] }),
   })
 }

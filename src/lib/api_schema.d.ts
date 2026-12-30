@@ -1517,6 +1517,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/nps/export/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** @description Exporta a lista da loja para a FastZap e zera a lista (ou baixa de novo um dia). */
+    post: operations['nps_export_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/nps/lists/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Tamanho da lista de cada loja (já com as vendas novas) e as últimas exportações. */
+    get: operations['nps_lists_list']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/optouts/': {
     parameters: {
       query?: never
@@ -1895,6 +1929,23 @@ export interface paths {
       cookie?: never
     }
     get: operations['reports_indicators_retrieve']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/reports/nps/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** @description Satisfação com o atendimento por loja, das pesquisas exportadas no período. */
+    get: operations['reports_nps_retrieve']
     put?: never
     post?: never
     delete?: never
@@ -3750,6 +3801,109 @@ export interface components {
      * @enum {string}
      */
     NotificationTypeEnum: 'info' | 'success' | 'warning' | 'error'
+    NpsComment: {
+      id: number
+      store_id: number
+      score: number
+      comment: string | null
+      /** Format: date-time */
+      answered_at: string
+      customer_id: number
+      customer_name: string | null
+      order_id: number
+      orc_id: string
+      seller_name: string | null
+    }
+    NpsExportDay: {
+      /** Format: date */
+      day: string
+      total: number
+    }
+    NpsExportRequestRequest: {
+      store: number
+      /**
+       * Format: date
+       * @description Baixar de novo o CSV exportado nesse dia (a lista não muda)
+       */
+      date?: string
+    }
+    NpsFigures: {
+      /** @description Exportados no período */
+      sent: number
+      opened: number
+      answered: number
+      /** Format: decimal */
+      open_rate: string | null
+      /** Format: decimal */
+      response_rate: string | null
+      /** Format: decimal */
+      avg_score: string | null
+      /** @description Notas 9 e 10 */
+      satisfied: number
+      /** @description Notas 7 e 8 */
+      neutral: number
+      /** @description Notas 0 a 6 */
+      unsatisfied: number
+      /** Format: decimal */
+      satisfied_pct: string | null
+      /** Format: decimal */
+      unsatisfied_pct: string | null
+      /**
+       * Format: decimal
+       * @description % satisfeitos − % insatisfeitos
+       */
+      nps: string | null
+      /** @description Quantidade de cada nota, de 0 a 10 */
+      distribution: number[]
+    }
+    NpsList: {
+      store_id: number
+      store_code: string
+      name: string
+      /** @description Contatos na lista, esperando exportar */
+      waiting: number
+      /** Format: date-time */
+      last_export_at: string | null
+      /** @description Exportações dos últimos 60 dias */
+      exports: components['schemas']['NpsExportDay'][]
+    }
+    NpsReport: {
+      total: components['schemas']['NpsFigures']
+      stores: components['schemas']['NpsStore'][]
+      /** @description Respostas do período, mais novas antes */
+      comments: components['schemas']['NpsComment'][]
+    }
+    NpsStore: {
+      /** @description Exportados no período */
+      sent: number
+      opened: number
+      answered: number
+      /** Format: decimal */
+      open_rate: string | null
+      /** Format: decimal */
+      response_rate: string | null
+      /** Format: decimal */
+      avg_score: string | null
+      /** @description Notas 9 e 10 */
+      satisfied: number
+      /** @description Notas 7 e 8 */
+      neutral: number
+      /** @description Notas 0 a 6 */
+      unsatisfied: number
+      /** Format: decimal */
+      satisfied_pct: string | null
+      /** Format: decimal */
+      unsatisfied_pct: string | null
+      /**
+       * Format: decimal
+       * @description % satisfeitos − % insatisfeitos
+       */
+      nps: string | null
+      /** @description Quantidade de cada nota, de 0 a 10 */
+      distribution: number[]
+      store_id: number
+      name: string
+    }
     /** @enum {unknown} */
     NullEnum: null
     /**
@@ -7720,6 +7874,50 @@ export interface operations {
       }
     }
   }
+  nps_export_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NpsExportRequestRequest']
+        'application/x-www-form-urlencoded': components['schemas']['NpsExportRequestRequest']
+        'multipart/form-data': components['schemas']['NpsExportRequestRequest']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': string
+        }
+      }
+    }
+  }
+  nps_lists_list: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NpsList'][]
+        }
+      }
+    }
+  }
   optouts_list: {
     parameters: {
       query?: {
@@ -8416,6 +8614,28 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['IndicatorsReport']
+        }
+      }
+    }
+  }
+  reports_nps_retrieve: {
+    parameters: {
+      query: {
+        end: string
+        start: string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NpsReport']
         }
       }
     }

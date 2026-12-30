@@ -3,6 +3,7 @@
 export const relatorios = [
   { nome: 'Indicadores', desc: 'PA, ticket médio, markup x ano anterior' },
   { nome: 'Online e presencial', desc: 'Venda, ticket e fora da farda por canal' },
+  { nome: 'Satisfação do atendimento', desc: 'NPS das lojas, listas e respostas' },
   { nome: 'Vendas por produto', desc: 'Peças vendidas por loja' },
   { nome: 'Desempenho de campanhas', desc: 'Envios, respostas, conversão' },
   { nome: 'Base de clientes', desc: 'Novos, recorrentes, inativos' },

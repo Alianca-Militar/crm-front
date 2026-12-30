@@ -889,3 +889,152 @@
   margin: 0;
   padding: 0;
 }
+
+/* Satisfação do atendimento (NPS) */
+.nps-secao {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+.nps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.nps-lista,
+.nps-loja {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nps-lista-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.nps-lista-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.nps-lista-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 13px;
+}
+
+.nps-lista-total .display-num {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.nps-erro {
+  margin: 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.nps-historico summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--link);
+}
+
+.nps-historico ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.nps-historico li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.nps-notas {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 4px;
+  height: 120px;
+}
+
+.nps-nota-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nps-nota-qtd {
+  min-height: 16px;
+  color: var(--text-muted);
+}
+
+.nps-nota-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.nps-nota-track > span {
+  display: block;
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+}
+
+.nps-nota-num {
+  font-weight: 600;
+}
+
+.nps-funil {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nps-funil div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nps-funil dt {
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+
+.nps-funil dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nps-funil small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.nps-comentario {
+  min-width: 240px;
+  white-space: pre-wrap;
+}
