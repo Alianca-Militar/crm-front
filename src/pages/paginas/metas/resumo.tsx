@@ -17,7 +17,6 @@ import {
 export function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: string }) {
   const { closing, progress, actual } = loja
   const falta = Number(bonus.gate_value) - Number(actual.store_revenue)
-  const guardado = Number(bonus.reached)
   if (closing) {
     return (
       <p>
@@ -39,18 +38,20 @@ export function Situacao({ loja, bonus, mes }: { loja: Loja; bonus: Bonus; mes: 
   if (!bonus.unlocked) {
     return (
       <p>
-        <strong>Bônus travado.</strong> Ele destrava quando a loja chega a {pct(CHAVE)} da meta de
-        faturamento. {progress.state === 'over' ? 'Faltaram' : 'Faltam'} {reais(falta)}.
-        {guardado > 0 && ` Já há ${reaisBonus(guardado)} conquistados nas metas, esperando isso.`}
+        <strong>Nada liberado{progress.state === 'over' ? '' : ' ainda'}.</strong> O bônus só abre
+        quando a loja chega a {pct(CHAVE)} da meta de faturamento.{' '}
+        {progress.state === 'over' ? 'Faltaram' : 'Faltam'} {reais(falta)}.
       </p>
     )
   }
   return (
     <p>
-      <strong>Bônus destravado.</strong>{' '}
-      {guardado > 0
-        ? 'Cada degrau alcançado já vale.'
-        : 'Mas nenhuma meta chegou a 90%, onde começa a liberar.'}
+      <strong>Bônus aberto.</strong>{' '}
+      {Number(bonus.reached) === 0
+        ? 'Mas nenhuma meta chegou a 90%, onde começa a pagar.'
+        : progress.state === 'over'
+          ? 'O mês terminou: falta só o fechamento.'
+          : 'O valor ainda muda: itens fora da farda e ticket são médias e vão até o fim do mês.'}
       {Number(bonus.boost) > 0 &&
         ` O faturamento passou da meta e soma ${pct(bonus.boost)} no bônus todo.`}
     </p>
@@ -66,8 +67,9 @@ export function Regua({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
   return (
     <div className="metas-regua">
       <div className="metas-regua-topo">
-        <span>
-          Faturamento da loja: <strong>{reais(vendido)}</strong> de {reais(meta)}
+        <span className="metas-faturado">
+          <strong className="display-num">{reais(vendido)}</strong>{' '}
+          <span>já faturado no mês, de {reais(meta)}</span>
         </span>
         <strong className="display-num">{pct(ratio)}</strong>
       </div>
@@ -123,8 +125,8 @@ export function Projecao({ loja }: { loja: Loja }) {
   if (loja.closing || !projection?.bonus) return null
   return (
     <p className="metas-projecao">
-      No ritmo de agora, a loja fecha o mês em {pct(projection.ratio)} da meta (
-      {reais(projection.revenue)}) e {EQUIPE[loja.channel].cada} recebe{' '}
+      No ritmo de agora, a loja fecharia o mês em {pct(projection.ratio)} da meta (
+      {reais(projection.revenue)}) e {EQUIPE[loja.channel].cada} receberia{' '}
       <strong>{reaisBonus(projection.bonus.total)}</strong>.
     </p>
   )
@@ -179,18 +181,24 @@ export function Numeros({ loja, hoje }: { loja: Loja; hoje: string }) {
   )
 }
 
-/** Quanto do bônus já saiu, com o que ele pode dar no mês. */
+/** O bônus de agora, com o que ele pode dar no mês. Verde só com o mês fechado. */
 export function Valor({ loja, bonus }: { loja: Loja; bonus: Bonus }) {
-  const { closing } = loja
+  const { closing, progress } = loja
   const total = closing ? closing.amount : bonus.total
+  const titulo = closing
+    ? 'Bônus fechado'
+    : progress.state === 'over'
+      ? 'Bônus do mês'
+      : bonus.unlocked
+        ? 'Bônus se o mês fechasse hoje'
+        : 'Bônus liberado'
+  const firme = Number(total) > 0 && (closing !== null || progress.state === 'over')
   return (
     <div className="metas-hero-valor">
       <span className="metas-hero-label">
-        {closing ? 'Bônus fechado' : 'Bônus já liberado'}, {EQUIPE[loja.channel].por}
+        {titulo}, {EQUIPE[loja.channel].por}
       </span>
-      <strong className={Number(total) > 0 ? 'display-num ganho' : 'display-num'}>
-        {reaisBonus(total)}
-      </strong>
+      <strong className={firme ? 'display-num ganho' : 'display-num'}>{reaisBonus(total)}</strong>
       <span className="muted">
         de {reaisBonus(bonus.full)} com as metas batidas, até {reaisBonus(bonus.max)} com o
         acelerador

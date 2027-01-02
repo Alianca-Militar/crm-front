@@ -5,7 +5,7 @@
   flex-direction: column;
   background: var(--bg-muted);
   color: var(--ink);
-  font-size: clamp(15px, 0.45vw + 0.81vh, 32px);
+  font-size: clamp(15px, 0.45vw + 0.79vh, 32px);
 }
 
 .tela-loja .muted {
@@ -164,7 +164,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 1em 1.6em;
+  padding: 0.8em 1.6em;
 }
 
 .tela-loja .card,
@@ -254,8 +254,17 @@
   gap: 0.6em;
 }
 
-.tela-loja .metas-regua-topo .display-num {
-  font-size: 2em;
+.tela-loja .metas-regua-topo > .display-num {
+  font-size: 2.4em;
+}
+
+.tela-loja .metas-faturado {
+  gap: 0.1em 0.6em;
+  font-size: 1.1em;
+}
+
+.tela-loja .metas-faturado .display-num {
+  font-size: 3.2em;
 }
 
 .tela-loja .metas-barra {

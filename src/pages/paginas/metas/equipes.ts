@@ -81,7 +81,8 @@ export function passos(canal: Canal | 'duas'): { titulo: string; texto: string }
     },
     {
       titulo: 'Cada meta paga por degrau.',
-      texto: '90% libera metade, 95% libera 75% e 100% libera o valor cheio.',
+      texto:
+        '90% libera metade, 95% libera 75% e 100% libera o valor cheio. Itens fora da farda e ticket são médias: sobem e descem até o fim do mês.',
     },
     {
       titulo: 'Passar da meta acelera.',
