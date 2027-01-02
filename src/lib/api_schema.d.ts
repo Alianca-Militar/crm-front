@@ -1551,6 +1551,27 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/nps/send/': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * @description Põe a lista da loja na fila de envio do CRM (uma mensagem a cada 30 s, das 9h às 20h).
+     *
+     *     Também retoma a fila parada por erro. A lista zera como na exportação.
+     */
+    post: operations['nps_send_create']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/optouts/': {
     parameters: {
       query?: never
@@ -3860,18 +3881,46 @@ export interface components {
       store_id: number
       store_code: string
       name: string
-      /** @description Contatos na lista, esperando exportar */
+      /** @description Contatos na lista, esperando exportar ou enviar */
       waiting: number
       /** Format: date-time */
       last_export_at: string | null
       /** @description Exportações dos últimos 60 dias */
       exports: components['schemas']['NpsExportDay'][]
+      /** @description Templates aprovados que servem para enviar pelo CRM */
+      templates: components['schemas']['NpsTemplateOption'][]
+      sending: components['schemas']['NpsSending']
     }
     NpsReport: {
       total: components['schemas']['NpsFigures']
       stores: components['schemas']['NpsStore'][]
       /** @description Respostas do período, mais novas antes */
       comments: components['schemas']['NpsComment'][]
+    }
+    NpsSendRequestRequest: {
+      store: number
+      template: number
+    }
+    NpsSendResponse: {
+      /** @description Entraram agora na fila de envio */
+      queued: number
+    }
+    NpsSending: {
+      /** @description Na fila de envio do CRM */
+      queued: number
+      /** @description Enviadas pelo CRM hoje */
+      sent_today: number
+      /** @description Envios com erro nos últimos 7 dias */
+      failed: number
+      /** @description Há envio agendado no worker */
+      running: boolean
+      /**
+       * Format: date-time
+       * @description Próximo envio agendado
+       */
+      next_at: string | null
+      /** @description Último erro de envio (7 dias) */
+      last_error: string | null
     }
     NpsStore: {
       /** @description Exportados no período */
@@ -3903,6 +3952,12 @@ export interface components {
       distribution: number[]
       store_id: number
       name: string
+    }
+    NpsTemplateOption: {
+      id: number
+      name: string
+      /** @description Rótulo do número de WhatsApp */
+      number: string
     }
     /** @enum {unknown} */
     NullEnum: null
@@ -7914,6 +7969,31 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['NpsList'][]
+        }
+      }
+    }
+  }
+  nps_send_create: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NpsSendRequestRequest']
+        'application/x-www-form-urlencoded': components['schemas']['NpsSendRequestRequest']
+        'multipart/form-data': components['schemas']['NpsSendRequestRequest']
+      }
+    }
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NpsSendResponse']
         }
       }
     }

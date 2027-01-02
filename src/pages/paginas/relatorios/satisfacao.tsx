@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import type { DateRange } from '../../../components/date_range/date_range_utils'
 import MsgNok from '../../../components/msg_nok/msg_nok'
@@ -8,6 +9,7 @@ import {
   useExportNps,
   useNpsLists,
   useNpsReport,
+  useSendNps,
 } from './relatorios_api'
 
 const int = (v: number) => v.toLocaleString('pt-BR')
@@ -24,9 +26,113 @@ const dataHora = (iso: string) =>
   })
 const tom = (score: number) => (score >= 9 ? 'tone-green' : score >= 7 ? 'tone-gray' : 'tone-red')
 
+/** Envio pelo CRM: escolhe o template, confirma e acompanha a fila (uma mensagem a cada 30 s). */
+function EnvioCrm({ lista, podeEnviar }: { lista: NpsList; podeEnviar: boolean }) {
+  const enviar = useSendNps()
+  const [template, setTemplate] = useState<number | null>(null)
+  const [confirmando, setConfirmando] = useState(false)
+  const { sending, templates } = lista
+  const escolhido = template ?? templates[0]?.id ?? null
+  const parado = sending.queued > 0 && !sending.running
+
+  if (templates.length === 0 && sending.queued === 0 && sending.sent_today === 0) return null
+
+  const disparar = () => {
+    if (escolhido == null) return
+    enviar.mutate(
+      { store: lista.store_id, template: escolhido },
+      { onSettled: () => setConfirmando(false) },
+    )
+  }
+
+  return (
+    <div className="nps-envio">
+      <div className="nps-envio-status" role="status">
+        {sending.queued > 0 && sending.running && (
+          <p>
+            <strong>Enviando pelo CRM:</strong> {int(sending.queued)} na fila
+            {sending.next_at && ` · próxima às ${dataHora(sending.next_at)}`}
+          </p>
+        )}
+        {parado && (
+          <p className="nps-erro">
+            <strong>Envio parado</strong> com {int(sending.queued)} na fila
+            {sending.last_error && `: ${sending.last_error}`}
+          </p>
+        )}
+        {(sending.sent_today > 0 || sending.failed > 0) && (
+          <p className="muted">
+            Hoje: {int(sending.sent_today)} {sending.sent_today === 1 ? 'enviada' : 'enviadas'}
+            {sending.failed > 0 && ` · ${int(sending.failed)} com erro nos últimos 7 dias`}
+          </p>
+        )}
+        {!parado && sending.failed > 0 && sending.last_error && (
+          <p className="muted nps-envio-erro">Último erro: {sending.last_error}</p>
+        )}
+      </div>
+
+      {podeEnviar && templates.length > 0 && (
+        <div className="nps-envio-acoes">
+          {templates.length > 1 && (
+            <label className="field">
+              <span className="field-label">Template</span>
+              <select value={escolhido ?? ''} onChange={(e) => setTemplate(Number(e.target.value))}>
+                {templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} · {t.number}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {parado ? (
+            <button type="button" className="btn md" disabled={enviar.isPending} onClick={disparar}>
+              {enviar.isPending ? 'Retomando…' : 'Retomar envio'}
+            </button>
+          ) : confirmando ? (
+            <div className="nps-confirmar">
+              <span>
+                Enviar para {int(lista.waiting)} {lista.waiting === 1 ? 'cliente' : 'clientes'} pelo
+                WhatsApp{templates.length === 1 ? ` (${templates[0].name})` : ''}?
+              </span>
+              <button
+                type="button"
+                className="btn md primary"
+                disabled={enviar.isPending}
+                onClick={disparar}
+              >
+                {enviar.isPending ? 'Enviando…' : 'Confirmar'}
+              </button>
+              <button
+                type="button"
+                className="btn md"
+                disabled={enviar.isPending}
+                onClick={() => setConfirmando(false)}
+              >
+                Cancelar
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn md primary"
+              disabled={lista.waiting === 0}
+              onClick={() => setConfirmando(true)}
+            >
+              Enviar pelo CRM
+            </button>
+          )}
+        </div>
+      )}
+      {enviar.isError && <p className="nps-erro">{enviar.error.message}</p>}
+    </div>
+  )
+}
+
 function Lista({ lista, podeExportar }: { lista: NpsList; podeExportar: boolean }) {
   const exportar = useExportNps()
   const ocupado = exportar.isPending
+  const enviaPeloCrm = lista.templates.length > 0
   return (
     <section className="card nps-lista" aria-label={`Lista do NPS · ${lista.name}`}>
       <div className="nps-lista-head">
@@ -45,10 +151,11 @@ function Lista({ lista, podeExportar }: { lista: NpsList; podeExportar: boolean 
           </span>
         </div>
       </div>
+      <EnvioCrm lista={lista} podeEnviar={podeExportar} />
       {podeExportar && (
         <button
           type="button"
-          className="btn md primary"
+          className={`btn md${enviaPeloCrm ? '' : ' primary'}`}
           disabled={ocupado || lista.waiting === 0}
           onClick={() => exportar.mutate({ store: lista.store_id })}
         >
@@ -196,8 +303,9 @@ export default function Satisfacao({ range }: { range: DateRange }) {
       <p className="relatorios-note">
         Entram na lista as vendas pagas até ontem com cliente identificado e telefone, fora dos
         bloqueios, uma vez por cliente a cada 90 dias. Venda com mais de 30 dias sai da lista. Ao
-        exportar, o CSV vai para a FastZap e a lista recomeça do zero. O link da pesquisa vale por 7
-        dias.
+        exportar, o CSV vai para a FastZap e a lista recomeça do zero. No envio pelo CRM sai uma
+        mensagem a cada 30 segundos, das 9h às 20h; três erros seguidos param a fila. O link da
+        pesquisa vale por 7 dias.
       </p>
 
       <h2 className="nps-secao">Resultado</h2>

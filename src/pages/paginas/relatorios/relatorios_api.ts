@@ -125,6 +125,19 @@ export function useNpsLists() {
   return useQuery({
     queryKey: ['nps', 'lists'],
     queryFn: () => call(client.GET('/api/nps/lists/')),
+    // Com envio pelo CRM em andamento, atualiza a fila a cada 30 s.
+    refetchInterval: (query) =>
+      query.state.data?.some((l) => l.sending.queued > 0) ? 30_000 : false,
+  })
+}
+
+/** Põe a lista da loja na fila de envio do CRM (ou retoma a fila parada). */
+export function useSendNps() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: { store: number; template: number }) =>
+      call(client.POST('/api/nps/send/', { body })),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['nps'] }),
   })
 }
 

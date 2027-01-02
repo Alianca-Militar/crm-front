@@ -940,6 +940,44 @@
   font-size: 14px;
 }
 
+.nps-envio,
+.nps-envio-status {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nps-envio-status p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.nps-envio-status:empty {
+  display: none;
+}
+
+.nps-envio-erro {
+  overflow-wrap: anywhere;
+}
+
+.nps-envio-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nps-confirmar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.nps-confirmar span {
+  flex-basis: 100%;
+}
+
 .nps-historico summary {
   cursor: pointer;
   font-size: 14px;
