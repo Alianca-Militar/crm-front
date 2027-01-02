@@ -20,7 +20,9 @@ function dicaMedia(loja: Loja, m: Metrica, total: number, oQue: string): string[
   // Longe demais para as vendas que faltam: cobrar o número só desanima.
   if (media > Number(m.value) * LONGE) {
     const segurar =
-      Number(m.reached) > 0 ? ` Segure a média para não perder ${reaisBonus(m.reached)}.` : ''
+      Number(m.reached) > 0
+        ? ` Segure a média: hoje ela está no degrau de ${reaisBonus(m.reached)}.`
+        : ''
     return [
       `Com ${plural(frente, 'venda', 'vendas')} pela frente, chegar a ${reais(Math.ceil(alvo))} por venda ficou difícil neste mês.${segurar}`,
     ]

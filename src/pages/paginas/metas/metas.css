@@ -153,6 +153,17 @@
   font-size: 30px;
 }
 
+.metas-faturado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.metas-faturado .display-num {
+  font-size: 40px;
+}
+
 .metas-barra {
   position: relative;
   height: 14px;
@@ -248,6 +259,11 @@
 .metas-marcos .feito strong,
 .metas-degraus .feito strong {
   color: var(--ok-title);
+}
+
+/* Onde a média está hoje: marca o lugar sem dar o valor como ganho. */
+.metas-degraus .hoje {
+  border: 1px dashed var(--text-muted);
 }
 
 .metas-marco-falta {
@@ -394,6 +410,12 @@
   color: var(--ok-title);
   font-size: 14px;
   font-weight: 600;
+}
+
+.metas-batida.parcial {
+  background: var(--bg-muted);
+  color: var(--ink);
+  font-weight: 500;
 }
 
 /* Tabelas */

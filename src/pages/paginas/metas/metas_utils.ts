@@ -44,9 +44,11 @@ export function reaisBonus(valor: string | number): string {
   return Number.isInteger(n) ? INTEIRO.format(n) : CENTAVOS.format(n)
 }
 
-/** Atingimento em %, sem arredondar para cima: 94,99% não é 95%. */
+/** Atingimento em %, sem arredondar para cima: 94,99% não é 95%. Abaixo de 10%, com uma casa. */
 export function pct(ratio: string | number | null | undefined): string {
-  return ratio === null || ratio === undefined ? '—' : `${Math.floor(Number(ratio) * 100 + 1e-9)}%`
+  if (ratio === null || ratio === undefined) return '—'
+  const casas = Number(ratio) < 0.1 ? 10 : 1
+  return `${(Math.floor(Number(ratio) * 100 * casas + 1e-9) / casas).toLocaleString('pt-BR')}%`
 }
 
 export const plural = (n: number, um: string, varios: string) =>
@@ -104,14 +106,20 @@ export function mediaNecessaria(
   return Math.max(0, (alvo * (vendas + proximas) - total) / proximas)
 }
 
-/** Quanto a meta alcançou do seu valor: "liberado", "guardado" (chave fechada) ou "zero". */
+/**
+ * Quanto a meta vale agora. "travado": a loja ainda não fez 80% do faturamento. "parcial": já conta,
+ * mas é média e muda a cada venda. "liberado": não cai mais (faturamento só soma, ou o mês acabou).
+ */
 export function situacao(
   m: Metrica,
+  chave: Chave,
   destravado: boolean,
-): 'montagem' | 'liberado' | 'guardado' | 'zero' {
+  fim: boolean,
+): 'montagem' | 'travado' | 'zero' | 'parcial' | 'liberado' {
   if (!m.active) return 'montagem'
+  if (!destravado) return 'travado'
   if (Number(m.reached) === 0) return 'zero'
-  return destravado ? 'liberado' : 'guardado'
+  return chave === 'revenue' || fim ? 'liberado' : 'parcial'
 }
 
 export const vendidoHoje = (loja: Loja, hoje: string) =>

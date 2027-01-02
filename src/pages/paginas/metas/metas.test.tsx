@@ -43,19 +43,54 @@ beforeEach(() => {
   }
 })
 
-test('a equipe vê o bônus travado, o que falta e as dicas, sem o fechamento', () => {
+test('antes dos 80%, nada aparece como ganho: só o que falta e as dicas', () => {
   render(<Metas />, { wrapper: MemoryRouter })
   const resumo = texto(screen.getByRole('region', { name: 'Bônus do mês' }))
-  expect(resumo).toContain('Bônus travado.')
-  expect(resumo).toContain('Ele destrava quando a loja chega a 80% da meta')
+  expect(resumo).toContain('Bônus liberado, por vendedorR$ 0')
+  expect(resumo).toContain('Nada liberado ainda. O bônus só abre quando a loja chega a 80%')
   expect(resumo).toContain('Faltam R$ 56.000.')
-  expect(resumo).toContain('Já há R$ 150 conquistados')
+  expect(resumo).toContain('R$ 68.000 já faturado no mês, de R$ 155.000')
   const mix = screen.getByRole('region', { name: 'Itens fora da farda' })
-  expect(texto(mix)).toContain('R$ 150 esperando destravar')
+  expect(texto(mix)).toContain('Travado: loja abaixo de 80%')
+  const degraus = within(mix).getAllByRole('listitem').slice(0, 3)
+  expect(degraus.map((d) => d.className)).toEqual(['hoje', '', '']) // aponta onde está, sem ✓
+  expect(texto(degraus[0])).toContain('90%, hoje')
   expect(within(mix).getByText('Como chegar lá')).toBeInTheDocument()
   expect(texto(screen.getByRole('region', { name: 'NPS' }))).toContain('Em montagem')
   expect(screen.queryByText('Fechamento e pagamento')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Editar meta' })).not.toBeInTheDocument()
+})
+
+test('com a loja acima de 80%, a média vale "se o mês fechasse hoje" e só o faturamento é firme', () => {
+  const loja = lojaExemplo()
+  const { metrics } = loja.bonus!
+  Object.assign(metrics.revenue, { ratio: '0.9200', reached: '150.00', released: '150.00' })
+  Object.assign(metrics.mix, { ratio: '1.0500', reached: '300.00', released: '300.00', next: null })
+  loja.bonus = { ...loja.bonus!, unlocked: true, reached: '450.00', total: '450.00' }
+  estado.painel = painelExemplo(loja)
+  const { unmount } = render(<Metas />, { wrapper: MemoryRouter })
+  const cartao = (nome: string) => screen.getByRole('region', { name: nome })
+  const classes = (nome: string) =>
+    within(cartao(nome))
+      .getAllByRole('listitem')
+      .slice(0, 3)
+      .map((d) => d.className)
+  const resumo = texto(cartao('Bônus do mês'))
+  expect(resumo).toContain('Bônus se o mês fechasse hoje, por vendedorR$ 450')
+  expect(resumo).toContain('O valor ainda muda')
+  expect(texto(cartao('Faturamento'))).toContain('R$ 150 liberados')
+  expect(classes('Faturamento')).toEqual(['feito', '', ''])
+  expect(texto(cartao('Itens fora da farda'))).toContain('R$ 300 se o mês fechasse hoje')
+  expect(texto(cartao('Itens fora da farda'))).toContain('A média muda a cada venda')
+  expect(classes('Itens fora da farda')).toEqual(['', '', 'hoje'])
+  unmount()
+
+  // O mês acabou: a média não muda mais e vira valor liberado.
+  loja.progress = { ...loja.progress, state: 'over', open_days_left: 0 }
+  estado.painel = painelExemplo(loja)
+  render(<Metas />, { wrapper: MemoryRouter })
+  expect(texto(cartao('Itens fora da farda'))).toContain('R$ 300 liberados')
+  expect(classes('Itens fora da farda')).toEqual(['feito', 'feito', 'feito'])
 })
 
 test('abre no mês que a API escolhe e anda para os lados', async () => {
@@ -100,12 +135,12 @@ test('loja com backoffice: uma aba por equipe, com o faturamento da loja nas dua
     'true',
   )
   const resumo = () => texto(screen.getByRole('region', { name: 'Bônus do mês' }))
-  expect(resumo()).toContain('Faturamento da loja: R$ 68.000')
+  expect(resumo()).toContain('R$ 68.000 já faturado no mês')
   expect(resumo()).toContain('Vendas no balcão100R$ 40.800, 60% da loja')
   expect(screen.queryByRole('region', { name: 'SLA de atendimento' })).not.toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('tab', { name: 'Backoffice' }))
-  expect(resumo()).toContain('Faturamento da loja: R$ 68.000')
+  expect(resumo()).toContain('R$ 68.000 já faturado no mês')
   expect(resumo()).toContain('Vendas online70R$ 27.200, 40% da loja')
   const sla = screen.getByRole('region', { name: 'SLA de atendimento' })
   expect(texto(sla)).toContain('Vai valer R$ 200 por pessoa')

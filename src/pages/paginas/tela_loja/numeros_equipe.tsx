@@ -1,7 +1,8 @@
 import { EQUIPE, NOME, quandoVale } from '../metas/equipes'
+import { Degraus, Selo } from '../metas/degraus'
 import EvolucaoChart from '../metas/evolucao_chart'
 import type { Bonus, Chave, Loja } from '../metas/metas_api'
-import { DEGRAUS, evolucao, pct, reais, reaisBonus, situacao } from '../metas/metas_utils'
+import { CHAVE, evolucao, pct, reais, reaisBonus } from '../metas/metas_utils'
 import { Numeros, Projecao, Regua, Situacao, Valor } from '../metas/resumo'
 
 const CHAVES: Chave[] = ['revenue', 'mix', 'ticket', 'sla', 'nps']
@@ -35,17 +36,13 @@ function Meta({
   const ratio = Number(m.ratio ?? 0)
   const vendas = chave === 'revenue' ? Number(loja.actual.store_revenue) : loja.actual.orders
   const vendeu = m.value !== null && vendas > 0
-  const estado = situacao(m, bonus.unlocked)
+  const fim = loja.progress.state === 'over'
+  const media = chave !== 'revenue'
   return (
     <section className="card tela-meta" aria-labelledby={titulo}>
       <div className="tela-meta-topo">
         <h2 id={titulo}>{NOME[chave]}</h2>
-        {estado === 'liberado' && (
-          <span className="badge tone-green">{reaisBonus(m.released)} liberados</span>
-        )}
-        {estado === 'guardado' && (
-          <span className="badge tone-yellow">{reaisBonus(m.reached)} esperando destravar</span>
-        )}
+        <Selo loja={loja} chave={chave} m={m} destravado={bonus.unlocked} />
       </div>
       <div className="metas-valor">
         <strong className="display-num">{vendeu ? valorDe(chave, m.value) : '—'}</strong>
@@ -54,24 +51,12 @@ function Meta({
           {unidade(chave)}
         </span>
         {vendeu && (
-          <strong className={ratio >= 1 ? 'metas-pct ganho' : 'metas-pct'}>{pct(ratio)}</strong>
+          <strong className={ratio >= 1 && (!media || fim) ? 'metas-pct ganho' : 'metas-pct'}>
+            {pct(ratio)}
+          </strong>
         )}
       </div>
-      <ol className="metas-degraus" aria-label={`Degraus de ${NOME[chave]}`}>
-        {DEGRAUS.map((d) => {
-          const feito = ratio >= d.ratio
-          return (
-            <li key={d.ratio} className={feito ? 'feito' : undefined}>
-              <span>
-                {feito && <span aria-hidden="true">✓ </span>}
-                {pct(d.ratio)}
-              </span>
-              <strong>{reaisBonus(Number(m.full) * d.parte)}</strong>
-              {feito && <span className="sr-only">alcançado</span>}
-            </li>
-          )
-        })}
-      </ol>
+      <Degraus loja={loja} chave={chave} m={m} destravado={bonus.unlocked} nome={NOME[chave]} />
       {vendeu && chave !== 'nps' && chave !== 'sla' && (
         <EvolucaoChart
           pontos={evolucao(loja.days, chave, Number(m.goal), hoje)}
@@ -79,12 +64,18 @@ function Meta({
           escala={escala}
         />
       )}
-      {loja.progress.state !== 'over' && (
+      {!fim && (
         <p className="tela-proximo">
           {m.next ? (
             <>
-              Próximo passo: <strong>{valorDe(chave, Math.ceil(Number(m.next.value)))}</strong>
-              {unidade(chave)} libera <strong>{reaisBonus(m.next.amount)}</strong>.
+              Próximo degrau: {media && 'fechar o mês em '}
+              <strong>{valorDe(chave, Math.ceil(Number(m.next.value)))}</strong>
+              {unidade(chave)} vale <strong>{reaisBonus(m.next.amount)}</strong>.
+            </>
+          ) : media ? (
+            <>
+              <strong>Na meta hoje.</strong> Só vale se o mês fechar assim
+              {bonus.unlocked ? '.' : ` e a loja passar de ${pct(CHAVE)}.`}
             </>
           ) : (
             <strong>Meta batida.</strong>

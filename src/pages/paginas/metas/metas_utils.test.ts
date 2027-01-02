@@ -38,12 +38,22 @@ describe('contas da tela Metas', () => {
     expect(evolucao(days, 'mix', 150, '2027-03-17')[1]).toMatchObject({ valor: 140, meta: 150 })
   })
 
-  it('diz se o valor está liberado, guardado ou em montagem', () => {
+  it('média só vira valor liberado quando o mês acaba; faturamento já é firme', () => {
     const { metrics } = lojaExemplo().bonus!
-    expect(situacao(metrics.mix, false)).toBe('guardado')
-    expect(situacao(metrics.mix, true)).toBe('liberado')
-    expect(situacao(metrics.ticket, true)).toBe('zero')
-    expect(situacao(metrics.nps, true)).toBe('montagem')
+    const cheio = { ...metrics.revenue, reached: '300.00' }
+    expect(situacao(metrics.mix, 'mix', false, false)).toBe('travado')
+    expect(situacao(metrics.mix, 'mix', true, false)).toBe('parcial')
+    expect(situacao(metrics.mix, 'mix', true, true)).toBe('liberado')
+    expect(situacao(cheio, 'revenue', true, false)).toBe('liberado')
+    expect(situacao(metrics.ticket, 'ticket', true, false)).toBe('zero')
+    expect(situacao(metrics.nps, 'nps', true, false)).toBe('montagem')
+  })
+
+  it('no começo do mês o atingimento não some em 0%', () => {
+    expect(pct('0.0099')).toBe('0,9%')
+    expect(pct('0.0999')).toBe('9,9%')
+    expect(pct('0.9499')).toBe('94%')
+    expect(pct(0)).toBe('0%')
   })
 })
 
